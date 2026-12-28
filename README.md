@@ -1,0 +1,2 @@
+# solucions
+Solucions d'exercicis
