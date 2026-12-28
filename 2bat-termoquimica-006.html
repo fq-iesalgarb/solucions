@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercici 6 - Entalpia de formació del benzè (Llei de Hess)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink-blue: #1a4388;
+      --ink-dark: #2b2b2b;
+      --ink-red: #c92a2a;
+      --grid-color: rgba(135, 190, 235, 0.35);
+      --grid-size: 5mm;
+      --paper-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Regla estricta per a exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e9ecef;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: var(--ink-blue);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (no imprimible) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background: #ffffff;
+      border-bottom: 1px solid #ced4da;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .toolbar button {
+      background: #f8f9fa;
+      border: 1px solid #adb5bd;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #212529;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toolbar button:hover {
+      background: #e9ecef;
+      border-color: #6c757d;
+    }
+
+    .toolbar button.active {
+      background: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.btn-print {
+      background: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+    }
+
+    .toolbar button.btn-print:hover {
+      background: #a61e1e;
+    }
+
+    .workspace {
+      padding: 25px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      padding: 20mm;
+      background-color: var(--paper-bg);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      position: relative;
+    }
+
+    /* Mode paper quadriculat */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: var(--grid-size) var(--grid-size);
+      background-position: 0 0;
+    }
+
+    /* Encapçalament i enunciat */
+    .header-box {
+      border-bottom: 2px solid var(--ink-dark);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      color: var(--ink-dark);
+    }
+
+    .header-box h1 {
+      margin: 0 0 6px 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .enunciat {
+      font-size: 11.5pt;
+      color: var(--ink-dark);
+      margin-bottom: 14px;
+      line-height: 1.45;
+      padding: 8px 12px;
+      border-left: 3px solid var(--ink-dark);
+      background-color: rgba(43, 43, 43, 0.03);
+    }
+
+    .enunciat p {
+      margin: 4px 0;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin: 18px 0 8px 0;
+      border-bottom: 1.5px solid var(--ink-blue);
+      display: inline-block;
+      padding-right: 10px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: var(--ink-blue);
+      margin: 10px 0 4px 0;
+      font-weight: 400;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed var(--ink-dark);
+      padding: 10px 14px;
+      margin: 10px 0 16px 0;
+      font-size: 11.5pt;
+      color: var(--ink-dark);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 4px 0;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 8px 18px;
+      font-size: 12.5pt;
+      color: var(--ink-blue);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .hess-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 6px 0 6px 18px;
+      font-size: 12pt;
+      color: var(--ink-blue);
+      break-inside: avoid;
+      page-break-inside: avoid;
+      gap: 10px;
+    }
+
+    .hess-sum-bar {
+      border-top: 1.8px solid var(--ink-blue);
+      margin: 10px 0 8px 18px;
+      padding-top: 6px;
+    }
+
+    /* Fraccions rectes en HTML/CSS */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.15;
+    }
+
+    .frac .num {
+      border-bottom: 1.6px solid var(--ink-blue);
+      border-radius: 0;
+      padding: 0 4px 2px 4px;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 2px 4px 0 4px;
+      text-align: center;
+    }
+
+    /* Requadres de resultat final */
+    .result-box {
+      display: inline-block;
+      border: 2px solid var(--ink-red);
+      color: var(--ink-red);
+      font-weight: 700;
+      font-size: 13pt;
+      padding: 5px 14px;
+      margin: 10px 0 10px 18px;
+      background-color: rgba(201, 42, 42, 0.04);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .cancel {
+      text-decoration: line-through;
+      text-decoration-color: var(--ink-red);
+      text-decoration-thickness: 1.5px;
+      opacity: 0.75;
+    }
+
+    /* Estils d'impressió estrictes */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      html, body {
+        background-color: #ffffff;
+        margin: 0;
+        padding: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+        background-size: var(--grid-size) var(--grid-size);
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .workspace {
+        padding: 0;
+        margin: 0;
+        display: block;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        margin: 0;
+        background: transparent;
+      }
+
+      .grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body class="print-grid">
+
+  <div class="toolbar no-print">
+    <button id="btnWhite" onclick="setPaper('white')">Paper Blanc</button>
+    <button id="btnGrid" class="active" onclick="setPaper('grid')">Paper Quadriculat</button>
+    <button onclick="changeZoom(-0.1)">Zoom -</button>
+    <button onclick="changeZoom(0.1)">Zoom +</button>
+    <button onclick="fitWidth()">Ajusta a l'amplada</button>
+    <button onclick="fitHeight()">Ajusta a l'alçada</button>
+    <button class="btn-print" onclick="window.print()">Imprimir / Desar PDF</button>
+  </div>
+
+  <div class="workspace">
+    <div id="page" class="page-a4 grid-paper">
+
+      <div class="header-box">
+        <h1>Exercici 6 — Termoquímica (Llei de Hess i combustió)</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 6 (2 punts)</strong> Els valors de les entalpies de combustió estàndard del <span>C(s)</span> i del <span>C<sub>6</sub>H<sub>6</sub>(l)</span> són, respectivament, <span>&minus;393,7 kJ/mol</span> i <span>&minus;3267 kJ/mol</span>, i el valor de l'entalpia estàndard de formació per a l'aigua líquida és <span>&minus;285,9 kJ/mol</span>.</p>
+        <p><strong>a)</strong> Calcula l'entalpia de formació del <span>C<sub>6</sub>H<sub>6</sub>(l)</span>.</p>
+        <p><strong>b)</strong> Quants kJ es desprendran o absorbiran en la combustió de <span>0,5 kg</span> de <span>C<sub>6</sub>H<sub>6</sub>(l)</span>?</p>
+      </div>
+
+      <!-- APARTAT A -->
+      <div class="section-title">a) Entalpia de formació del C<sub>6</sub>H<sub>6</sub>(l)</div>
+      <div class="step-note">1. Escrivim la reacció objectiu de formació d’1 mol de benzè líquid (<span>C<sub>6</sub>H<sub>6</sub></span>) a partir dels seus elements en estat estàndard:</div>
+      <div class="math-line">
+        <span>6 C(s) + 3 H<sub>2</sub>(g) &rarr; C<sub>6</sub>H<sub>6</sub>(l)</span>
+        <span style="margin-left: 16px;">&Delta;<em>H</em>&deg;<sub>f</sub>(C<sub>6</sub>H<sub>6</sub>, l) = ?</span>
+      </div>
+
+      <div class="step-note">2. Escrivim les equacions termoquímiques donades per l’enunciat:</div>
+      <div class="data-box">
+        <div class="data-row">
+          <span><strong>(1)</strong> &nbsp;C(s) + O<sub>2</sub>(g) &rarr; CO<sub>2</sub>(g)</span>
+          <span>&Delta;<em>H</em><sub>1</sub> = &minus;393,7 kJ/mol</span>
+        </div>
+        <div class="data-row">
+          <span><strong>(2)</strong> &nbsp;C<sub>6</sub>H<sub>6</sub>(l) + <span class="frac"><span class="num">15</span><span class="den">2</span></span> O<sub>2</sub>(g) &rarr; 6 CO<sub>2</sub>(g) + 3 H<sub>2</sub>O(l)</span>
+          <span>&Delta;<em>H</em><sub>2</sub> = &minus;3267 kJ/mol</span>
+        </div>
+        <div class="data-row">
+          <span><strong>(3)</strong> &nbsp;H<sub>2</sub>(g) + <span class="frac"><span class="num">1</span><span class="den">2</span></span> O<sub>2</sub>(g) &rarr; H<sub>2</sub>O(l)</span>
+          <span>&Delta;<em>H</em><sub>3</sub> = &minus;285,9 kJ/mol</span>
+        </div>
+      </div>
+
+      <div class="step-note">3. Apliquem la llei de Hess: multipliquem <strong>(1)</strong> per 6, invertim <strong>(2)</strong> i multipliquem <strong>(3)</strong> per 3:</div>
+      <div class="hess-line">
+        <span><strong>+6(1):</strong> &nbsp;6 C(s) + <span class="cancel">6 O<sub>2</sub>(g)</span> &rarr; <span class="cancel">6 CO<sub>2</sub>(g)</span></span>
+        <span>&Delta;<em>H</em> = &minus;2362,2 kJ</span>
+      </div>
+      <div class="hess-line">
+        <span><strong>&minus;(2):</strong> &nbsp;<span class="cancel">6 CO<sub>2</sub>(g)</span> + <span class="cancel">3 H<sub>2</sub>O(l)</span> &rarr; C<sub>6</sub>H<sub>6</sub>(l) + <span class="cancel"><span class="frac"><span class="num">15</span><span class="den">2</span></span> O<sub>2</sub>(g)</span></span>
+        <span>&Delta;<em>H</em> = +3267,0 kJ</span>
+      </div>
+      <div class="hess-line">
+        <span><strong>+3(3):</strong> &nbsp;3 H<sub>2</sub>(g) + <span class="cancel"><span class="frac"><span class="num">3</span><span class="den">2</span></span> O<sub>2</sub>(g)</span> &rarr; <span class="cancel">3 H<sub>2</sub>O(l)</span></span>
+        <span>&Delta;<em>H</em> = &minus;857,7 kJ</span>
+      </div>
+
+      <div class="hess-sum-bar">
+        <div class="hess-line" style="margin-left: 0; font-weight: 700;">
+          <span>6 C(s) + 3 H<sub>2</sub>(g) &rarr; C<sub>6</sub>H<sub>6</sub>(l)</span>
+          <span>&Delta;<em>H</em>&deg;<sub>f</sub> = +47,1 kJ/mol</span>
+        </div>
+      </div>
+
+      <div class="step-note">Càlcul numèric de comprovació (<span>6 + <span class="frac"><span class="num">3</span><span class="den">2</span></span> = <span class="frac"><span class="num">15</span><span class="den">2</span></span></span> per a l’<span>O<sub>2</sub></span>):</div>
+      <div class="math-line">
+        <span>&Delta;<em>H</em>&deg;<sub>f</sub> = 6 &middot; &Delta;<em>H</em><sub>1</sub> &minus; &Delta;<em>H</em><sub>2</sub> + 3 &middot; &Delta;<em>H</em><sub>3</sub></span>
+      </div>
+      <div class="math-line">
+        <span>&Delta;<em>H</em>&deg;<sub>f</sub> = &minus;2362,2 + 3267,0 &minus; 857,7 = +47,1 kJ/mol</span>
+      </div>
+
+      <div class="result-box">
+        <span>&Delta;<em>H</em>&deg;<sub>f</sub>(C<sub>6</sub>H<sub>6</sub>, l) = +47,1 kJ/mol</span>
+      </div>
+
+      <!-- APARTAT B -->
+      <div class="section-title">b) Energia en la combustió de 0,5 kg de C<sub>6</sub>H<sub>6</sub>(l)</div>
+      <div class="step-note">1. Calculem la massa molar del benzè (<span>C<sub>6</sub>H<sub>6</sub></span>) amb les masses atòmiques <span>C = 12 g/mol</span> i <span>H = 1 g/mol</span>:</div>
+      <div class="math-line">
+        <span><em>M</em>(C<sub>6</sub>H<sub>6</sub>) = 6 &middot; 12 + 6 &middot; 1 = 72 + 6 = 78,0 g/mol</span>
+      </div>
+
+      <div class="step-note">2. Convertim la massa a grams (<span>0,5 kg = 500 g</span>) i calculem el nombre de mols:</div>
+      <div class="math-line">
+        <span><em>n</em> =</span>
+        <span class="frac"><span class="num"><em>m</em></span><span class="den"><em>M</em></span></span>
+        <span>=</span>
+        <span class="frac"><span class="num">500 g</span><span class="den">78,0 g/mol</span></span>
+        <span>= 6,41 mol C<sub>6</sub>H<sub>6</sub></span>
+      </div>
+
+      <div class="step-note">3. Multipliquem els mols per l’entalpia estàndard de combustió del benzè (<span>&Delta;<em>H</em>&deg;<sub>c</sub> = &minus;3267 kJ/mol</span>):</div>
+      <div class="math-line">
+        <span><em>Q</em> = <em>n</em> &middot; &Delta;<em>H</em>&deg;<sub>c</sub> = 6,410 mol &middot; (&minus;3267 kJ/mol) = &minus;20942 kJ</span>
+      </div>
+
+      <div class="step-note">Com que el signe és negatiu (reacció exotèrmica), s’<strong>allibera (es despren)</strong> calor. Expressant el resultat amb tres xifres significatives:</div>
+      <div class="result-box">
+        <span>Es desprenen 2,09 &middot; 10<sup>4</sup> kJ</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const btnWhite = document.getElementById('btnWhite');
+    const btnGrid = document.getElementById('btnGrid');
+
+    function setPaper(mode) {
+      if (mode === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom() {
+      page.style.transform = `scale(${currentZoom})`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.max(0.4, Math.min(2.0, +(currentZoom + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function fitWidth() {
+      const workspaceWidth = window.innerWidth - 40;
+      const pageWidth = page.offsetWidth;
+      currentZoom = Math.min(1.5, workspaceWidth / pageWidth);
+      applyZoom();
+    }
+
+    function fitHeight() {
+      const workspaceHeight = window.innerHeight - 90;
+      const pageHeight = page.offsetHeight;
+      currentZoom = Math.min(1.2, workspaceHeight / pageHeight);
+      applyZoom();
+    }
+  </script>
+</body>
+</html>

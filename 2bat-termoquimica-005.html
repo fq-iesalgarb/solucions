@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercici 5 - Espontaneïtat i Termodinàmica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink-blue: #1a4388;
+      --ink-dark: #2b2b2b;
+      --ink-red: #c92a2a;
+      --grid-color: rgba(135, 190, 235, 0.35);
+      --grid-size: 5mm;
+      --paper-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Regla estricta per a exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e9ecef;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: var(--ink-blue);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (no imprimible) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background: #ffffff;
+      border-bottom: 1px solid #ced4da;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .toolbar button {
+      background: #f8f9fa;
+      border: 1px solid #adb5bd;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #212529;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toolbar button:hover {
+      background: #e9ecef;
+      border-color: #6c757d;
+    }
+
+    .toolbar button.active {
+      background: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.btn-print {
+      background: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+    }
+
+    .toolbar button.btn-print:hover {
+      background: #a61e1e;
+    }
+
+    .workspace {
+      padding: 25px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      padding: 20mm;
+      background-color: var(--paper-bg);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      position: relative;
+    }
+
+    /* Mode paper quadriculat */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: var(--grid-size) var(--grid-size);
+      background-position: 0 0;
+    }
+
+    /* Encapçalament i enunciat */
+    .header-box {
+      border-bottom: 2px solid var(--ink-dark);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      color: var(--ink-dark);
+    }
+
+    .header-box h1 {
+      margin: 0 0 6px 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .enunciat {
+      font-size: 11.5pt;
+      color: var(--ink-dark);
+      margin-bottom: 14px;
+      line-height: 1.45;
+      padding: 8px 12px;
+      border-left: 3px solid var(--ink-dark);
+      background-color: rgba(43, 43, 43, 0.03);
+    }
+
+    .enunciat p {
+      margin: 4px 0;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin: 18px 0 8px 0;
+      border-bottom: 1.5px solid var(--ink-blue);
+      display: inline-block;
+      padding-right: 10px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: var(--ink-blue);
+      margin: 8px 0 4px 0;
+      font-weight: 400;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed var(--ink-dark);
+      padding: 10px 14px;
+      margin: 10px 0 16px 0;
+      font-size: 11.5pt;
+      color: var(--ink-dark);
+      break-inside: avoid;
+      page-break-inside: avoid;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 8px 18px;
+      font-size: 12.5pt;
+      color: var(--ink-blue);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadres de resultat final */
+    .result-box {
+      display: inline-block;
+      border: 2px solid var(--ink-red);
+      color: var(--ink-red);
+      font-weight: 700;
+      font-size: 12pt;
+      padding: 3px 12px;
+      margin: 6px 0 10px 18px;
+      background-color: rgba(201, 42, 42, 0.04);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Diagrama SVG */
+    .diagram-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 16px 0 8px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .diagram-wrapper svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Estils d'impressió estrictes */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      html, body {
+        background-color: #ffffff;
+        margin: 0;
+        padding: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+        background-size: var(--grid-size) var(--grid-size);
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .workspace {
+        padding: 0;
+        margin: 0;
+        display: block;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        margin: 0;
+        background: transparent;
+      }
+
+      .grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body class="print-grid">
+
+  <div class="toolbar no-print">
+    <button id="btnWhite" onclick="setPaper('white')">Paper Blanc</button>
+    <button id="btnGrid" class="active" onclick="setPaper('grid')">Paper Quadriculat</button>
+    <button onclick="changeZoom(-0.1)">Zoom -</button>
+    <button onclick="changeZoom(0.1)">Zoom +</button>
+    <button onclick="fitWidth()">Ajusta a l'amplada</button>
+    <button onclick="fitHeight()">Ajusta a l'alçada</button>
+    <button class="btn-print" onclick="window.print()">Imprimir / Desar PDF</button>
+  </div>
+
+  <div class="workspace">
+    <div id="page" class="page-a4 grid-paper">
+
+      <div class="header-box">
+        <h1>Exercici 5 — Espontaneïtat, entalpia i entropia</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 5 (2 punts)</strong> Sabent que a una temperatura <em>T</em> la reacció <span>A + B &rarr; C + D</span> és espontània i endotèrmica, raona si són correctes o no les afirmacions següents:</p>
+        <p><strong>a)</strong> És una reacció ràpida.</p>
+        <p><strong>b)</strong> L’entalpia de la reacció és positiva.</p>
+        <p><strong>c)</strong> L’entalpia dels productes és major que la dels reactius.</p>
+        <p><strong>d)</strong> És una reacció espontània a qualsevol temperatura.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>Procés espontani a <em>T</em>:</strong> &Delta;<em>G</em> &lt; 0</span></div>
+        <div><span><strong>Procés endotèrmic:</strong> &Delta;<em>H</em> &gt; 0</span></div>
+        <div><span><strong>Equació de Gibbs-Helmholtz:</strong> &Delta;<em>G</em> = &Delta;<em>H</em> &minus; <em>T</em> &middot; &Delta;<em>S</em></span></div>
+      </div>
+
+      <!-- APARTAT A -->
+      <div class="section-title">a) És una reacció ràpida.</div>
+      <div class="step-note">La <strong>termodinàmica</strong> (el signe de <span>&Delta;<em>G</em></span>) només indica si una reacció és <em>espontània</em> o no, és a dir, si pot tenir lloc de forma natural en unes condicions donades. No aporta cap informació sobre la seva <strong>velocitat</strong> (això és objecte de la <em>cinètica química</em>, que depèn de l’energia d’activació <span><em>E</em><sub>a</sub></span>). Una reacció espontània pot ser molt lenta (ex.: la transformació del diamant en grafit).</div>
+      <div class="result-box">
+        <span>Fals (no es pot afirmar)</span>
+      </div>
+
+      <!-- APARTAT B -->
+      <div class="section-title">b) L’entalpia de la reacció és positiva.</div>
+      <div class="step-note">Com que l’enunciat indica que la reacció és <strong>endotèrmica</strong>, el sistema absorbeix calor de l’entorn (a pressió constant). Per criteri de signes en termodinàmica, l’entalpia de reacció és positiva:</div>
+      <div class="math-line">
+        <span>Reacció endotèrmica &rArr; &Delta;<em>H</em> = <em>Q</em><sub>p</sub> &gt; 0</span>
+      </div>
+      <div class="result-box">
+        <span>Correcte (vertader)</span>
+      </div>
+
+      <!-- APARTAT C -->
+      <div class="section-title">c) L’entalpia dels productes és major que la dels reactius.</div>
+      <div class="step-note">L’entalpia de reacció es defineix com la diferència entre l’entalpia final (productes) i la inicial (reactius). Com que <span>&Delta;<em>H</em> &gt; 0</span>:</div>
+      <div class="math-line">
+        <span>&Delta;<em>H</em> = <em>H</em><sub>productes</sub> &minus; <em>H</em><sub>reactius</sub> &gt; 0 &rArr; <em>H</em><sub>productes</sub> &gt; <em>H</em><sub>reactius</sub></span>
+      </div>
+      <div class="result-box">
+        <span>Correcte (vertader)</span>
+      </div>
+
+      <!-- DIAGRAMA ENTÀLPIC -->
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 420 190" width="380" height="172" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a4388"/>
+            </marker>
+            <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#c92a2a"/>
+            </marker>
+          </defs>
+          <!-- Eixos -->
+          <line x1="50" y1="160" x2="390" y2="160" stroke="#1a4388" stroke-width="2" marker-end="url(#arrowBlue)"/>
+          <line x1="50" y1="160" x2="50" y2="18" stroke="#1a4388" stroke-width="2" marker-end="url(#arrowBlue)"/>
+          <text x="20" y="25" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388">H</text>
+          <text x="295" y="182" font-family="Kalam, cursive" font-size="14" fill="#1a4388">Avanç de reacció</text>
+
+          <!-- Nivells -->
+          <line x1="75" y1="125" x2="155" y2="125" stroke="#1a4388" stroke-width="2.5"/>
+          <text x="88" y="145" font-family="Kalam, cursive" font-size="14" fill="#1a4388">A + B</text>
+
+          <line x1="255" y1="65" x2="335" y2="65" stroke="#1a4388" stroke-width="2.5"/>
+          <text x="275" y="55" font-family="Kalam, cursive" font-size="14" fill="#1a4388">C + D</text>
+
+          <!-- Corba de reacció -->
+          <path d="M 155 125 C 185 125, 185 32, 210 32 C 235 32, 235 65, 255 65" fill="none" stroke="#1a4388" stroke-width="2"/>
+
+          <!-- Línia discontínua de referència -->
+          <line x1="155" y1="125" x2="335" y2="125" stroke="#1a4388" stroke-width="1.2" stroke-dasharray="5,4"/>
+
+          <!-- Fletxa ΔH > 0 -->
+          <line x1="295" y1="123" x2="295" y2="68" stroke="#c92a2a" stroke-width="2.2" marker-end="url(#arrowRed)"/>
+          <text x="305" y="100" font-family="Kalam, cursive" font-size="15" font-weight="700" fill="#c92a2a">&Delta;H &gt; 0</text>
+        </svg>
+      </div>
+
+      <!-- APARTAT D -->
+      <div class="section-title">d) És una reacció espontània a qualsevol temperatura.</div>
+      <div class="step-note">Apliquem l’equació de l’energia lliure de Gibbs. Perquè la reacció sigui espontània a la temperatura <em>T</em>, cal que <span>&Delta;<em>G</em> &lt; 0</span>:</div>
+      <div class="math-line">
+        <span>&Delta;<em>G</em> = &Delta;<em>H</em> &minus; <em>T</em> &middot; &Delta;<em>S</em> &lt; 0</span>
+      </div>
+      <div class="step-note">Com que <span>&Delta;<em>H</em> &gt; 0</span>, perquè <span>&Delta;<em>G</em></span> pugui ser negativa és imprescindible que <span>&Delta;<em>S</em> &gt; 0</span> i que el terme entròpic superi l’entàlpic:</div>
+      <div class="math-line">
+        <span><em>T</em> &middot; &Delta;<em>S</em> &gt; &Delta;<em>H</em> &rArr; <em>T</em> &gt;</span>
+        <span class="frac"><span class="num">&Delta;<em>H</em></span><span class="den">&Delta;<em>S</em></span></span>
+      </div>
+      <div class="step-note">Per tant, la reacció <strong>només és espontània a temperatures altes</strong> (per sobre de la temperatura d’equilibri <span><em>T</em> = &Delta;<em>H</em>/&Delta;<em>S</em></span>). A temperatures baixes, <span>&Delta;<em>G</em> &gt; 0</span> i la reacció no serà espontània.</div>
+      <div class="result-box">
+        <span>Fals (només és espontània a T altes)</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const btnWhite = document.getElementById('btnWhite');
+    const btnGrid = document.getElementById('btnGrid');
+
+    function setPaper(mode) {
+      if (mode === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom() {
+      page.style.transform = `scale(${currentZoom})`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.max(0.4, Math.min(2.0, +(currentZoom + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function fitWidth() {
+      const workspaceWidth = window.innerWidth - 40;
+      const pageWidth = page.offsetWidth;
+      currentZoom = Math.min(1.5, workspaceWidth / pageWidth);
+      applyZoom();
+    }
+
+    function fitHeight() {
+      const workspaceHeight = window.innerHeight - 90;
+      const pageHeight = page.offsetHeight;
+      currentZoom = Math.min(1.2, workspaceHeight / pageHeight);
+      applyZoom();
+    }
+  </script>
+</body>
+</html>
