@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercici 1 - Termoquímica i Gasos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink-blue: #1a4388;
+      --ink-dark: #2b2b2b;
+      --ink-red: #c92a2a;
+      --grid-color: rgba(135, 190, 235, 0.35);
+      --grid-size: 5mm;
+      --paper-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    /* Regla estricta per a exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e9ecef;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: var(--ink-blue);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (no imprimible) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background: #ffffff;
+      border-bottom: 1px solid #ced4da;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .toolbar button {
+      background: #f8f9fa;
+      border: 1px solid #adb5bd;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #212529;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .toolbar button:hover {
+      background: #e9ecef;
+      border-color: #6c757d;
+    }
+
+    .toolbar button.active {
+      background: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.btn-print {
+      background: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+    }
+
+    .toolbar button.btn-print:hover {
+      background: #a61e1e;
+    }
+
+    .workspace {
+      padding: 25px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      padding: 20mm;
+      background-color: var(--paper-bg);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      position: relative;
+    }
+
+    /* Mode paper quadriculat */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: var(--grid-size) var(--grid-size);
+      background-position: 0 0;
+    }
+
+    /* Encapçalament i enunciat */
+    .header-box {
+      border-bottom: 2px solid var(--ink-dark);
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      color: var(--ink-dark);
+    }
+
+    .header-box h1 {
+      margin: 0 0 6px 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .enunciat {
+      font-size: 11.5pt;
+      color: var(--ink-dark);
+      margin-bottom: 14px;
+      line-height: 1.45;
+      padding: 8px 12px;
+      border-left: 3px solid var(--ink-dark);
+      background-color: rgba(43, 43, 43, 0.03);
+    }
+
+    .enunciat p {
+      margin: 4px 0;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin: 18px 0 8px 0;
+      border-bottom: 1.5px solid var(--ink-blue);
+      display: inline-block;
+      padding-right: 10px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: var(--ink-blue);
+      margin: 10px 0 4px 0;
+      font-weight: 400;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed var(--ink-dark);
+      padding: 8px 14px;
+      margin: 10px 0 16px 0;
+      font-size: 11.5pt;
+      color: var(--ink-dark);
+      break-inside: avoid;
+      page-break-inside: avoid;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 4px 16px;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0 8px 18px;
+      font-size: 12.5pt;
+      color: var(--ink-blue);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Fraccions rectes en HTML/CSS */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.15;
+    }
+
+    .frac .num {
+      border-bottom: 1.6px solid var(--ink-blue);
+      border-radius: 0;
+      padding: 0 4px 2px 4px;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 2px 4px 0 4px;
+      text-align: center;
+    }
+
+    /* Requadres de resultat final */
+    .result-box {
+      display: inline-block;
+      border: 2px solid var(--ink-red);
+      color: var(--ink-red);
+      font-weight: 700;
+      font-size: 13pt;
+      padding: 5px 14px;
+      margin: 8px 0 10px 18px;
+      background-color: rgba(201, 42, 42, 0.04);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .arrow-red {
+      color: var(--ink-red);
+      font-weight: 700;
+    }
+
+    /* Estils d'impressió estrictes */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      html, body {
+        background-color: #ffffff;
+        margin: 0;
+        padding: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+        background-size: var(--grid-size) var(--grid-size);
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .workspace {
+        padding: 0;
+        margin: 0;
+        display: block;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        margin: 0;
+        background: transparent;
+      }
+
+      .grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body class="print-grid">
+
+  <div class="toolbar no-print">
+    <button id="btnWhite" onclick="setPaper('white')">Paper Blanc</button>
+    <button id="btnGrid" class="active" onclick="setPaper('grid')">Paper Quadriculat</button>
+    <button onclick="changeZoom(-0.1)">Zoom -</button>
+    <button onclick="changeZoom(0.1)">Zoom +</button>
+    <button onclick="fitWidth()">Ajusta a l'amplada</button>
+    <button onclick="fitHeight()">Ajusta a l'alçada</button>
+    <button class="btn-print" onclick="window.print()">Imprimir / Desar PDF</button>
+  </div>
+
+  <div class="workspace">
+    <div id="page" class="page-a4 grid-paper">
+
+      <div class="header-box">
+        <h1>Exercici 1 — Termoquímica i llei dels gasos ideals</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 1 (2,5 punts)</strong> Podem considerar la benzina com una mescla d’octans (<span>C<sub>8</sub>H<sub>18</sub></span>). Conegudes les següents entalpies estàndard de formació: aigua gas = <span>&minus;242 kJ/mol</span>; diòxid de carboni gas = <span>&minus;394 kJ/mol</span>; i octà líquid = <span>&minus;250 kJ/mol</span>.</p>
+        <p><strong>a)</strong> Escriu la reacció ajustada de combustió de la benzina.</p>
+        <p><strong>b)</strong> Calcula l’energia alliberada en la combustió de 5 litres de benzina sabent que la seva densitat és de <span>800 kg/m<sup>3</sup></span>.</p>
+        <p><strong>c)</strong> Quin volum de diòxid de carboni mesurat a <span>30 &deg;C</span> i pressió atmosfèrica (1 atm) es generarà en aquesta combustió?</p>
+      </div>
+
+      <div class="data-box">
+        <div><span>&Delta;<em>H</em>&deg;<sub>f</sub>(H<sub>2</sub>O, g) = &minus;242 kJ/mol</span></div>
+        <div><span>&Delta;<em>H</em>&deg;<sub>f</sub>(CO<sub>2</sub>, g) = &minus;394 kJ/mol</span></div>
+        <div><span>&Delta;<em>H</em>&deg;<sub>f</sub>(C<sub>8</sub>H<sub>18</sub>, l) = &minus;250 kJ/mol</span></div>
+        <div><span><em>V</em><sub>benzina</sub> = 5 L = 5 &middot; 10<sup>&minus;3</sup> m<sup>3</sup></span></div>
+        <div><span><em>&rho;</em> = 800 kg/m<sup>3</sup></span></div>
+        <div><span><em>T</em> = 30 &deg;C = 303,15 K ; <em>P</em> = 1 atm</span></div>
+      </div>
+
+      <!-- APARTAT A -->
+      <div class="section-title">a) Reacció ajustada de combustió</div>
+      <div class="step-note">La combustió completa d’un hidrocarbur amb oxigen (<span>O<sub>2</sub></span>) produeix diòxid de carboni (<span>CO<sub>2</sub></span>) i aigua (<span>H<sub>2</sub>O</span>). Ajustem primer els àtoms de C, després els d’H i finalment els d’O:</div>
+
+      <div class="result-box">
+        <span>C<sub>8</sub>H<sub>18</sub>(l) + <span class="frac"><span class="num" style="border-color: var(--ink-red);">25</span><span class="den">2</span></span> O<sub>2</sub>(g) &rarr; 8 CO<sub>2</sub>(g) + 9 H<sub>2</sub>O(g)</span>
+      </div>
+
+      <div class="step-note">També es pot expressar amb coeficients enters (multiplicant tota l’equació per 2):</div>
+      <div class="math-line">
+        <span>2 C<sub>8</sub>H<sub>18</sub>(l) + 25 O<sub>2</sub>(g) &rarr; 16 CO<sub>2</sub>(g) + 18 H<sub>2</sub>O(g)</span>
+      </div>
+
+      <!-- APARTAT B -->
+      <div class="section-title">b) Energia alliberada en la combustió de 5 L</div>
+      <div class="step-note">1. Calculem l’entalpia estàndard de combustió (<span>&Delta;<em>H</em>&deg;<sub>c</sub></span>) a partir de les entalpies de formació. Recordem que <span>&Delta;<em>H</em>&deg;<sub>f</sub>(O<sub>2</sub>, g) = 0</span> per ser una substància simple en estat estàndard:</div>
+
+      <div class="math-line">
+        <span>&Delta;<em>H</em>&deg;<sub>c</sub> = &sum; <em>n</em><sub>p</sub> &middot; &Delta;<em>H</em>&deg;<sub>f</sub>(productes) &minus; &sum; <em>n</em><sub>r</sub> &middot; &Delta;<em>H</em>&deg;<sub>f</sub>(reactius)</span>
+      </div>
+      <div class="math-line">
+        <span>&Delta;<em>H</em>&deg;<sub>c</sub> = [8 &middot; (&minus;394) + 9 &middot; (&minus;242)] &minus; [1 &middot; (&minus;250) + <span class="frac"><span class="num">25</span><span class="den">2</span></span> &middot; 0]</span>
+      </div>
+      <div class="math-line">
+        <span>&Delta;<em>H</em>&deg;<sub>c</sub> = (&minus;3152 &minus; 2178) + 250 = &minus;5080 kJ/mol</span>
+      </div>
+
+      <div class="step-note">2. Calculem la massa de 5 L de benzina a partir de la seva densitat:</div>
+      <div class="math-line">
+        <span><em>m</em> = <em>&rho;</em> &middot; <em>V</em> = 800</span>
+        <span class="frac"><span class="num">kg</span><span class="den">m<sup>3</sup></span></span>
+        <span>&middot; 5 &middot; 10<sup>&minus;3</sup> m<sup>3</sup> = 4,00 kg = 4000 g</span>
+      </div>
+
+      <div class="step-note">3. Calculem la massa molar de l’octà (<span>C<sub>8</sub>H<sub>18</sub></span>) i el nombre de mols que hi ha en 4000 g:</div>
+      <div class="math-line">
+        <span><em>M</em>(C<sub>8</sub>H<sub>18</sub>) = 8 &middot; 12 + 18 &middot; 1 = 114 g/mol</span>
+      </div>
+      <div class="math-line">
+        <span><em>n</em> =</span>
+        <span class="frac"><span class="num"><em>m</em></span><span class="den"><em>M</em></span></span>
+        <span>=</span>
+        <span class="frac"><span class="num">4000 g</span><span class="den">114 g/mol</span></span>
+        <span>= 35,09 mol</span>
+      </div>
+
+      <div class="step-note">4. Finalment, obtenim la calor (energia) alliberada (el signe negatiu indica un procés exotèrmic):</div>
+      <div class="math-line">
+        <span><em>Q</em> = <em>n</em> &middot; &Delta;<em>H</em>&deg;<sub>c</sub> = 35,09 mol &middot; (&minus;5080 kJ/mol) = &minus;178246 kJ</span>
+      </div>
+
+      <div class="result-box">
+        <span>Energia alliberada = 1,78 &middot; 10<sup>5</sup> kJ</span>
+      </div>
+
+      <!-- APARTAT C -->
+      <div class="section-title">c) Volum de CO<sub>2</sub> generat a 30 &deg;C i 1 atm</div>
+      <div class="step-note">1. Per l’estequiometria de la reacció, cada mol d’octà produeix 8 mols de <span>CO<sub>2</sub></span>:</div>
+      <div class="math-line">
+        <span><em>n</em>(CO<sub>2</sub>) = 8 &middot; <em>n</em>(C<sub>8</sub>H<sub>18</sub>) = 8 &middot; 35,09 mol = 280,7 mol</span>
+      </div>
+
+      <div class="step-note">2. Apliquem l’equació dels gasos ideals (amb <span><em>R</em> = 0,082 atm&middot;L / (mol&middot;K)</span> i <span><em>T</em> = 30 + 273,15 = 303,15 K</span>):</div>
+      <div class="math-line">
+        <span><em>P</em> &middot; <em>V</em> = <em>n</em> &middot; <em>R</em> &middot; <em>T</em></span>
+        <span class="arrow-red">&rArr;</span>
+        <span><em>V</em> =</span>
+        <span class="frac"><span class="num"><em>n</em> &middot; <em>R</em> &middot; <em>T</em></span><span class="den"><em>P</em></span></span>
+      </div>
+      <div class="math-line">
+        <span><em>V</em> =</span>
+        <span class="frac"><span class="num">280,7 mol &middot; 0,082 atm&middot;L/(mol&middot;K) &middot; 303,15 K</span><span class="den">1 atm</span></span>
+        <span>= 6978 L</span>
+      </div>
+
+      <div class="result-box">
+        <span><em>V</em>(CO<sub>2</sub>) = 6,98 &middot; 10<sup>3</sup> L &nbsp;(6,98 m<sup>3</sup>)</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const btnWhite = document.getElementById('btnWhite');
+    const btnGrid = document.getElementById('btnGrid');
+
+    function setPaper(mode) {
+      if (mode === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom() {
+      page.style.transform = `scale(${currentZoom})`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.max(0.4, Math.min(2.0, +(currentZoom + delta).toFixed(2)));
+      applyZoom();
+    }
+
+    function fitWidth() {
+      const workspaceWidth = window.innerWidth - 40;
+      const pageWidth = page.offsetWidth;
+      currentZoom = Math.min(1.5, workspaceWidth / pageWidth);
+      applyZoom();
+    }
+
+    function fitHeight() {
+      const workspaceHeight = window.innerHeight - 90;
+      const pageHeight = page.offsetHeight;
+      currentZoom = Math.min(1.2, workspaceHeight / pageHeight);
+      applyZoom();
+    }
+  </script>
+</body>
+</html>
