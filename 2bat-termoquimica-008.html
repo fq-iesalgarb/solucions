@@ -288,12 +288,17 @@
       page-break-inside: avoid;
     }
 
-    /* Esquema SVG */
+    /* Esquema SVG ajustat i ordenat */
     .diagram-wrapper {
-      margin: 12px 0;
+      margin: 14px 0;
       text-align: center;
       break-inside: avoid;
       page-break-inside: avoid;
+    }
+
+    .diagram-wrapper svg {
+      max-width: 100%;
+      display: inline-block;
     }
 
     /* Estils d'impressió */
@@ -422,28 +427,36 @@
       </div>
       <div class="step-note">El signe negatiu indica que la reacció és exotèrmica (desprèn calor).</div>
 
-      <!-- Esquema entàlpic en SVG -->
+      <!-- Esquema entàlpic corregit en SVG — Estructura neta i completament alineada sense talls -->
       <div class="diagram-wrapper">
-        <svg viewBox="0 0 460 150" width="420" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Kalam', cursive;">
-          <!-- Eix vertical -->
-          <line x1="50" y1="130" x2="50" y2="18" stroke="#1a4388" stroke-width="2" />
-          <polygon points="45,24 50,12 55,24" fill="#1a4388" />
-          <text x="28" y="25" fill="#1a4388" font-size="14" font-style="italic">H</text>
+        <svg viewBox="0 0 520 180" width="480" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Kalam', 'Caveat', cursive;">
+          <!-- Eix vertical d'entalpia -->
+          <line x1="45" y1="160" x2="45" y2="20" stroke="#1a4388" stroke-width="2" />
+          <polygon points="40,24 45,12 50,24" fill="#1a4388" />
+          <text x="22" y="24" fill="#1a4388" font-size="14" font-weight="bold" font-style="italic">H</text>
+          <text x="15" y="40" fill="#1a4388" font-size="11">(kcal)</text>
 
-          <!-- Nivell reactius -->
-          <line x1="70" y1="38" x2="215" y2="38" stroke="#1a4388" stroke-width="2.5" />
-          <text x="72" y="30" fill="#1a4388" font-size="12.5">C₇H₈(g) + 9 O₂(g)</text>
-          <text x="225" y="42" fill="#1a4388" font-size="11.5">(+11,95 kcal)</text>
+          <!-- Nivell inicial: Reactius (més alt) -->
+          <line x1="65" y1="42" x2="235" y2="42" stroke="#1a4388" stroke-width="2.5" />
+          <text x="70" y="32" fill="#1a4388" font-size="13" font-weight="bold">C₇H₈(g) + 9 O₂(g)</text>
+          <text x="245" y="46" fill="#1a4388" font-size="11.5" font-style="italic">(ΔH°f = +11,95 kcal/mol)</text>
 
-          <!-- Nivell productes -->
-          <line x1="250" y1="118" x2="405" y2="118" stroke="#1a4388" stroke-width="2.5" />
-          <text x="252" y="136" fill="#1a4388" font-size="12.5">7 CO₂(g) + 4 H₂O(l)</text>
-          <text x="150" y="122" fill="#1a4388" font-size="11.5">(<span class="sym">&minus;</span>931,63 kcal)</text>
+          <!-- Nivell final: Productes (més baix) -->
+          <line x1="65" y1="136" x2="235" y2="136" stroke="#1a4388" stroke-width="2.5" />
+          <text x="70" y="152" fill="#1a4388" font-size="13" font-weight="bold">7 CO₂(g) + 4 H₂O(l)</text>
+          <text x="245" y="140" fill="#1a4388" font-size="11.5" font-style="italic">(∑ΔH°f = −931,63 kcal)</text>
 
-          <!-- Fletxa vermella de reacció -->
-          <line x1="175" y1="42" x2="175" y2="110" stroke="#c92a2a" stroke-width="2.2" stroke-dasharray="4,3" />
-          <polygon points="170,104 175,116 180,104" fill="#c92a2a" />
-          <text x="184" y="80" fill="#c92a2a" font-size="12.5" font-weight="bold">ΔH°c = −943,58 kcal/mol</text>
+          <!-- Fletxa de procés de combustió descendents clarament separada -->
+          <line x1="145" y1="46" x2="145" y2="128" stroke="#c92a2a" stroke-width="2.2" stroke-dasharray="4,3" />
+          <polygon points="140,123 145,134 150,123" fill="#c92a2a" />
+
+          <!-- Etiqueta del salt d'entalpia net i centrada -->
+          <text x="160" y="88" fill="#c92a2a" font-size="14" font-weight="bold">
+            ΔH°c = −943,58 kcal/mol
+          </text>
+          <text x="160" y="105" fill="#c92a2a" font-size="11.5" font-style="italic">
+            (Exotèrmica, desprèn calor)
+          </text>
         </svg>
       </div>
 
@@ -466,14 +479,14 @@
         </div>
         <span> = 0,250 mol de C<sub>7</sub>H<sub>8</sub></span>
       </div>
-      <div class="step-note">Finalment, multipliquem els mols per l’entalpia molar de combustió:</div>
+      <div class="step-note">Finalment, calculem la calor despresa a partir de la quantitat de matèria i l'entalpia molar de combustió:</div>
       <div class="math-line">
         <span><em>Q</em> = <em>n</em> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup> = 0,250 mol <span class="sym">&middot;</span> (<span class="sym">&minus;</span>943,58 kcal/mol) = <span class="sym">&minus;</span>235,895 kcal</span>
       </div>
-      <div class="step-note">Expressem el resultat amb tres xifres significatives indicant la calor que es desprèn:</div>
+      <div class="step-note">Expressem la calor total despresa amb tres xifres significatives en valor absolut:</div>
 
       <div class="result-wrapper">
-        <div class="result-box">Es desprenen 236 kcal</div>
+        <div class="result-box">Es desprenen 236 kcal (o Q = −236 kcal)</div>
       </div>
 
     </div>
