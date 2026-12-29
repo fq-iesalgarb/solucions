@@ -118,6 +118,7 @@
       padding: 20px 0 40px 0;
       display: flex;
       justify-content: center;
+      align-items: flex-start;
       width: 100%;
       overflow-x: auto;
     }
@@ -126,7 +127,7 @@
     .page-a4 {
       width: 210mm;
       min-height: 297mm;
-      margin: auto;
+      margin: 0 auto;
       padding: 20mm;
       background-color: #ffffff;
       box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
@@ -134,6 +135,7 @@
       font-size: 12.5pt;
       line-height: 1.55;
       color: #1a4388;
+      flex-shrink: 0;
     }
 
     /* Paper quadriculat (5mm x 5mm blau cel suau) */
@@ -360,6 +362,8 @@
         padding: 0;
         display: block;
         overflow: visible;
+        height: auto !important;
+        min-height: 0 !important;
       }
 
       .page-a4 {
@@ -611,6 +615,7 @@
       const pageWidthPx = page.offsetWidth;
       currentZoom = Math.min(2.0, Math.max(0.4, availableWidth / pageWidthPx));
       applyZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function fitHeight() {
@@ -619,6 +624,7 @@
       const pageHeightPx = page.offsetHeight;
       currentZoom = Math.min(2.0, Math.max(0.4, availableHeight / pageHeightPx));
       applyZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     window.addEventListener('beforeprint', () => {
