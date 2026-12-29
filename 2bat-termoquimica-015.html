@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercici 15 — Equilibri químic i principi de Le Chatelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      font-size: 13px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor de visualització */
+    .viewport {
+      width: 100%;
+      padding: 24px 16px 40px 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      padding: 20mm;
+      background-color: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      transform-origin: top center;
+      transition: transform 0.15s ease-out;
+    }
+
+    /* Paper quadriculat (5mm) */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      background-position: top left;
+    }
+
+    /* Tipografia i símbols */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Encapçalament */
+    .header-box {
+      margin-bottom: 14px;
+    }
+
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 8px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    .enunciat ol {
+      margin: 6px 0 0 0;
+      padding-left: 20px;
+      list-style-type: lower-alpha;
+    }
+
+    .enunciat li {
+      margin-bottom: 2px;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 14px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 4px 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-box-title {
+      grid-column: 1 / -1;
+      font-weight: 700;
+      color: #1a4388;
+      text-decoration: underline;
+      margin-bottom: 2px;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 8px 0 8px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Contenidor SVG */
+    .diagram-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 12px 0 14px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .diagram-wrapper svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    /* Estils d'impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+        display: block;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        background-position: top left;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewport {
+        padding: 0;
+        display: block;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+
+      .enunciat {
+        background-color: #f4f4f4 !important;
+        border-left: 3px solid #2b2b2b !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .result-box {
+        background-color: #fff5f5 !important;
+        border: 2px solid #c92a2a !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de controls superior -->
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btnWhite" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btnGrid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)" title="Allunyar">−</button>
+      <span class="zoom-label" id="zoomLabel">100%</span>
+      <button onclick="changeZoom(0.1)" title="Apropar">+</button>
+    </div>
+    <div class="group">
+      <button onclick="fitWidth()">Ajusta a l'amplada</button>
+      <button onclick="fitHeight()">Ajusta a l'alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desar PDF</button>
+    </div>
+  </div>
+
+  <!-- Contenidor A4 -->
+  <div class="viewport" id="viewport">
+    <div class="page-a4" id="page">
+
+      <!-- Encapçalament -->
+      <div class="header-box">
+        <h1>Exercici 15 — Equilibri químic i principi de Le Chatelier</h1>
+      </div>
+
+      <!-- Enunciat -->
+      <div class="enunciat">
+        <p><strong>Exercici 15 (2 punts)</strong> El diòxid de nitrogen (NO<sub>2</sub>) és un gas de color vermellós que reacciona amb si mateix (es dimeritza) per donar lloc al tetraòxid de dinitrogen (N<sub>2</sub>O<sub>4</sub>), que és un gas incolor. S'ha comprovat que una mescla a 0 °C és pràcticament incolora, mentre que a 100 °C té color vermellós. Considerant això:</p>
+        <ol>
+          <li>Escriu la reacció en equilibri que es produeix.</li>
+          <li>Justifica si la reacció de dimerització és exotèrmica o endotèrmica.</li>
+          <li>Quin canvi de color s'observarà a 100 °C si s'augmenta la pressió del sistema?</li>
+          <li>Justifica si es modificarà el color de la mescla si, una vegada s'ha arribat a l'equilibri, s'afegeix un catalitzador.</li>
+        </ol>
+      </div>
+
+      <!-- Caixa de dades -->
+      <div class="data-box">
+        <div class="data-box-title">Dades i observacions experimentals:</div>
+        <div>• <span>NO<sub>2</sub>(g)</span>: gas de color vermellós</div>
+        <div>• <span>N<sub>2</sub>O<sub>4</sub>(g)</span>: gas incolor</div>
+        <div>• A <em>T</em><sub>1</sub> = 0 °C (273 K): mescla pràcticament incolora</div>
+        <div>• A <em>T</em><sub>2</sub> = 100 °C (373 K): mescla de color vermellós</div>
+      </div>
+
+      <!-- Apartat a) -->
+      <div class="section-title">a) Reacció en equilibri</div>
+      <p class="step-note">La dimerització consisteix en la unió de dues molècules de diòxid de nitrogen (NO<sub>2</sub>) per formar una molècula de tetraòxid de dinitrogen (N<sub>2</sub>O<sub>4</sub>). Com que totes dues espècies són gasoses, la doble fletxa indica l'equilibri químic:</p>
+
+      <div class="math-line">
+        <span>2 NO<sub>2</sub>(g) &nbsp;<span class="sym">⇌</span>&nbsp; N<sub>2</sub>O<sub>4</sub>(g)</span>
+      </div>
+
+      <p class="step-note" style="margin-left: 18px;">
+        <span>(color vermellós) &nbsp;&nbsp;&nbsp; <span class="sym">⇌</span> &nbsp;&nbsp;&nbsp; (incolor)</span>
+      </p>
+
+      <div class="result-wrapper">
+        <div class="result-box">
+          <span>2 NO<sub>2</sub>(g) <span class="sym">⇌</span> N<sub>2</sub>O<sub>4</sub>(g)</span>
+        </div>
+      </div>
+
+      <!-- Apartat b) -->
+      <div class="section-title">b) Caràcter tèrmic de la reacció de dimerització</div>
+      <p class="step-note">Comparem l'aspecte de la mescla en augmentar la temperatura des de 0 °C fins a 100 °C:</p>
+      <p class="step-note">• A <strong>0 °C</strong> (<em>T</em> baixa), la mescla és gairebé incolora <span class="sym highlight-red">⇒</span> predomina el <span>N<sub>2</sub>O<sub>4</sub>(g)</span>.</p>
+      <p class="step-note">• A <strong>100 °C</strong> (<em>T</em> alta), la mescla és vermellosa <span class="sym highlight-red">⇒</span> predomina el <span>NO<sub>2</sub>(g)</span>.</p>
+
+      <p class="step-note">Segons el <strong>principi de Le Chatelier</strong>, si augmentem la temperatura del sistema, l'equilibri es desplaça en el sentit en què s'absorbeix calor (reacció <strong>endotèrmica</strong>) per contrarestar l'escalfament.</p>
+
+      <div class="math-line">
+        <span><span class="sym">&uarr;</span> <em>T</em> &nbsp;<span class="sym highlight-red">⇒</span>&nbsp; l'equilibri es desplaça cap a l'esquerra (<span>NO<sub>2</sub></span>, sentit invers)</span>
+      </div>
+
+      <p class="step-note">Per tant, la reacció inversa (dissociació del <span>N<sub>2</sub>O<sub>4</sub></span>) és endotèrmica (<span class="sym">&Delta;</span><em>H</em><sub>inv</sub> <span class="sym">&gt;</span> 0), i la reacció directa de <strong>dimerització</strong> desprèn calor (<span class="sym">&Delta;</span><em>H</em> <span class="sym">&lt;</span> 0), és a dir, és <strong>exotèrmica</strong>.</p>
+
+      <!-- Diagrama SVG del perfil energètic -->
+      <div class="diagram-wrapper">
+        <svg width="420" height="175" viewBox="0 0 420 175" xmlns="http://www.w3.org/2000/svg">
+          <!-- Eixos -->
+          <line x1="45" y1="150" x2="395" y2="150" stroke="#1a4388" stroke-width="2" />
+          <polygon points="395,150 387,146 387,154" fill="#1a4388" />
+          <line x1="45" y1="150" x2="45" y2="18" stroke="#1a4388" stroke-width="2" />
+          <polygon points="45,18 41,26 49,26" fill="#1a4388" />
+          <text x="15" y="90" fill="#1a4388" font-family="Kalam, cursive" font-size="14" transform="rotate(-90, 20, 90)">Energia</text>
+          <text x="275" y="168" fill="#1a4388" font-family="Kalam, cursive" font-size="13">Progrés de la reacció</text>
+
+          <!-- Corba exotèrmica -->
+          <path d="M 65 72 L 125 72 Q 175 18 225 118 L 340 118" fill="none" stroke="#1a4388" stroke-width="2.5" />
+
+          <!-- Línia discontínua de referència dels reactius -->
+          <line x1="125" y1="72" x2="310" y2="72" stroke="#1a4388" stroke-width="1.2" stroke-dasharray="5,4" />
+
+          <!-- Fletxa ΔH vermella -->
+          <line x1="295" y1="72" x2="295" y2="116" stroke="#c92a2a" stroke-width="2.2" />
+          <polygon points="295,118 291,110 299,110" fill="#c92a2a" />
+          <text x="305" y="100" fill="#c92a2a" font-family="STIX Two Math, Arial, sans-serif" font-size="13" font-weight="bold">ΔH &lt; 0</text>
+
+          <!-- Etiquetes reactius i productes -->
+          <text x="68" y="63" fill="#1a4388" font-family="Kalam, cursive" font-size="13" font-weight="bold">2 NO₂(g)</text>
+          <text x="250" y="138" fill="#1a4388" font-family="Kalam, cursive" font-size="13" font-weight="bold">N₂O₄(g) + calor</text>
+        </svg>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">
+          <span>La reacció de dimerització és exotèrmica (<span class="sym">&Delta;</span><em>H</em> <span class="sym">&lt;</span> 0)</span>
+        </div>
+      </div>
+
+      <!-- Apartat c) -->
+      <div class="section-title">c) Efecte d'augmentar la pressió a 100 °C</div>
+      <p class="step-note">Comptem el nombre de mols de gas a cada banda de l'equilibri:</p>
+
+      <div class="math-line">
+        <span>Reactius: 2 mols de gas (NO<sub>2</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; Productes: 1 mol de gas (N<sub>2</sub>O<sub>4</sub>)</span>
+      </div>
+
+      <p class="step-note">D'acord amb el principi de Le Chatelier, si augmentem la pressió del sistema (a temperatura constant), l'equilibri es desplaça cap a la banda on hi ha <strong>menys mols de gas</strong> per reduir la pressió i contrarestar la pertorbació.</p>
+
+      <div class="math-line">
+        <span><span class="sym">&uarr;</span> <em>P</em> &nbsp;<span class="sym highlight-red">⇒</span>&nbsp; l'equilibri es desplaça cap a la dreta (<span>N<sub>2</sub>O<sub>4</sub></span>, incolor)</span>
+      </div>
+
+      <p class="step-note">Com que es forma més <span>N<sub>2</sub>O<sub>4</sub></span> (incolor) i disminueix la concentració de <span>NO<sub>2</sub></span> (vermellós), la intensitat del color vermellós disminuirà.</p>
+
+      <div class="result-wrapper">
+        <div class="result-box">
+          El color vermellós s'anirà esvaint (es tornarà més pàl·lid / incolor)
+        </div>
+      </div>
+
+      <!-- Apartat d) -->
+      <div class="section-title">d) Efecte d'afegir un catalitzador un cop assolit l'equilibri</div>
+      <p class="step-note">Un <strong>catalitzador</strong> modifica el mecanisme de reacció disminuint l'energia d'activació, però ho fa en la mateixa mesura tant per a la reacció directa com per a la inversa:</p>
+
+      <div class="math-line">
+        <span><span class="sym">&uarr;</span> <em>v</em><sub>directa</sub> = <span class="sym">&uarr;</span> <em>v</em><sub>inversa</sub> &nbsp;<span class="sym highlight-red">⇒</span>&nbsp; no es modifica la constant ni la posició de l'equilibri</span>
+      </div>
+
+      <p class="step-note">Com que el sistema <strong>ja havia arribat a l'equilibri</strong>, les concentracions de <span>NO<sub>2</sub>(g)</span> i <span>N<sub>2</sub>O<sub>4</sub>(g)</span> romanen constants i la composició de la mescla no canvia (el catalitzador només faria que s'assolís l'equilibri més ràpidament si s'hagués afegit a l'inici).</p>
+
+      <div class="result-wrapper">
+        <div class="result-box">
+          No es modificarà el color de la mescla
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1.0;
+
+    function updateZoom() {
+      const page = document.getElementById('page');
+      const label = document.getElementById('zoomLabel');
+      page.style.transform = `scale(${currentZoom})`;
+      label.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      updateZoom();
+    }
+
+    function fitWidth() {
+      const viewport = document.getElementById('viewport');
+      const page = document.getElementById('page');
+      const availableWidth = viewport.clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      currentZoom = Math.min(2.0, Math.max(0.4, availableWidth / pageWidth));
+      updateZoom();
+    }
+
+    function fitHeight() {
+      const toolbar = document.querySelector('.toolbar');
+      const page = document.getElementById('page');
+      const availableHeight = window.innerHeight - toolbar.offsetHeight - 48;
+      const pageHeight = page.offsetHeight;
+      currentZoom = Math.min(2.0, Math.max(0.4, availableHeight / pageHeight));
+      updateZoom();
+    }
+
+    function setPaper(mode) {
+      const page = document.getElementById('page');
+      const btnWhite = document.getElementById('btnWhite');
+      const btnGrid = document.getElementById('btnGrid');
+
+      if (mode === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+  </script>
+</body>
+</html>
