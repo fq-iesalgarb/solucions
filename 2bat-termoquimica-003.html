@@ -1,27 +1,152 @@
 <!DOCTYPE html>
-<html lang="ca">
-<head>
-  <meta charset="UTF-8">
+<!-- saved from url=(0063)file:///C:/Users/Alberto/Desktop/gemini-code-1798502899533.html -->
+<html lang="ca"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Exercici 3 - Entalpia de formació (Llei de Hess)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <title>Exercici 3 — Termoquímica: llei de Hess</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="./Exercici 3 — Termoquímica_ llei de Hess_files/css2" rel="stylesheet">
   <style>
     :root {
       --ink-blue: #1a4388;
-      --ink-dark: #2b2b2b;
+      --ink-black: #2b2b2b;
       --ink-red: #c92a2a;
       --grid-color: rgba(135, 190, 235, 0.35);
-      --grid-size: 5mm;
-      --paper-bg: #ffffff;
+      --bg-app: #e6e9ef;
     }
 
     * {
       box-sizing: border-box;
     }
 
-    /* Regla estricta per a exponents i subíndexs */
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: var(--ink-blue);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls (no s'imprimeix) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #cfd6e0;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 6px;
+      border-right: 1px solid #dce1e8;
+    }
+
+    .toolbar-group:last-child {
+      border-right: none;
+    }
+
+    .toolbar button {
+      background: #f4f6f9;
+      border: 1px solid #c5cdd9;
+      color: #2b2b2b;
+      padding: 5px 11px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background: #e3eaf5;
+      border-color: #93afd6;
+    }
+
+    .toolbar button.active {
+      background: var(--ink-blue);
+      color: #ffffff;
+      border-color: var(--ink-blue);
+    }
+
+    .toolbar button.btn-print {
+      background: var(--ink-red);
+      color: #ffffff;
+      border-color: var(--ink-red);
+      font-weight: 600;
+    }
+
+    .toolbar button.btn-print:hover {
+      background: #a61e1e;
+    }
+
+    .zoom-indicator {
+      font-size: 12.5px;
+      color: #495057;
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    /* Contenidor de visualització */
+    .viewer {
+      width: 100%;
+      padding: 24px 16px 48px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      padding: 20mm;
+      background-color: #ffffff;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: var(--ink-blue);
+    }
+
+    /* Paper quadriculat 5mm */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      background-position: -1px -1px;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs estrictes */
     sup, sub {
       font-size: 0.72em;
       line-height: 0;
@@ -31,232 +156,138 @@
     sup { top: -0.45em; }
     sub { bottom: -0.25em; }
 
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: #e9ecef;
-      font-family: 'Kalam', 'Caveat', cursive;
-      color: var(--ink-blue);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-    }
-
-    /* Barra de controls superior (no imprimible) */
-    .toolbar {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      width: 100%;
-      background: #ffffff;
-      border-bottom: 1px solid #ced4da;
-      padding: 10px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-
-    .toolbar button {
-      background: #f8f9fa;
-      border: 1px solid #adb5bd;
-      border-radius: 6px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #212529;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .toolbar button:hover {
-      background: #e9ecef;
-      border-color: #6c757d;
-    }
-
-    .toolbar button.active {
-      background: #1a4388;
-      color: #ffffff;
-      border-color: #1a4388;
-    }
-
-    .toolbar button.btn-print {
-      background: #c92a2a;
-      color: #ffffff;
-      border-color: #c92a2a;
-    }
-
-    .toolbar button.btn-print:hover {
-      background: #a61e1e;
-    }
-
-    .workspace {
-      padding: 25px 0 40px 0;
-      display: flex;
-      justify-content: center;
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    /* Full A4 vertical */
-    .page-a4 {
-      width: 210mm;
-      min-height: 297mm;
-      margin: auto;
-      padding: 20mm;
-      background-color: var(--paper-bg);
-      box-shadow: 0 6px 24px rgba(0,0,0,0.15);
-      transform-origin: top center;
-      transition: transform 0.2s ease;
-      font-size: 12.5pt;
-      line-height: 1.55;
-      position: relative;
-    }
-
-    /* Mode paper quadriculat */
-    .grid-paper {
-      background-image:
-        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
-      background-size: var(--grid-size) var(--grid-size);
-      background-position: 0 0;
-    }
-
-    /* Encapçalament i enunciat */
+    /* Capçalera principal */
     .header-box {
-      border-bottom: 2px solid var(--ink-dark);
-      padding-bottom: 8px;
-      margin-bottom: 16px;
-      color: var(--ink-dark);
+      border-bottom: 2px solid var(--ink-black);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
     }
 
     .header-box h1 {
-      margin: 0 0 6px 0;
+      margin: 0;
       font-size: 16pt;
       font-weight: 700;
-      color: var(--ink-dark);
+      color: var(--ink-black);
+      line-height: 1.3;
     }
 
+    /* Caixa d'enunciat */
     .enunciat {
       font-size: 11.5pt;
-      color: var(--ink-dark);
+      line-height: 1.48;
+      color: var(--ink-black);
+      background: rgba(43, 43, 43, 0.03);
+      border-left: 3px solid var(--ink-black);
+      padding: 10px 14px;
       margin-bottom: 14px;
-      line-height: 1.45;
-      padding: 8px 12px;
-      border-left: 3px solid var(--ink-dark);
-      background-color: rgba(43, 43, 43, 0.03);
     }
 
     .enunciat p {
-      margin: 4px 0;
+      margin: 0 0 6px 0;
     }
 
     .enunciat ul {
-      margin: 6px 0 2px 20px;
-      padding: 0;
+      margin: 4px 0 0 0;
+      padding-left: 20px;
     }
 
     .enunciat li {
-      margin: 3px 0;
+      margin-bottom: 2px;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed var(--ink-black);
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 11.5pt;
+      color: var(--ink-blue);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-box-title {
+      font-weight: 700;
+      color: var(--ink-black);
+      margin-bottom: 6px;
+      font-size: 11.5pt;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px 16px;
     }
 
     /* Títols d'apartat */
     .section-title {
       font-size: 13.5pt;
       font-weight: 700;
-      color: var(--ink-dark);
-      margin: 18px 0 8px 0;
+      color: var(--ink-black);
       border-bottom: 1.5px solid var(--ink-blue);
       display: inline-block;
       padding-right: 10px;
+      margin: 16px 0 8px 0;
       break-after: avoid;
       page-break-after: avoid;
     }
 
-    /* Notes i explicacions de pas */
+    /* Notes de pas */
     .step-note {
       font-size: 11.5pt;
       color: var(--ink-blue);
-      margin: 10px 0 4px 0;
-      font-weight: 400;
+      margin: 6px 0 4px 0;
       break-after: avoid;
       page-break-after: avoid;
-    }
-
-    /* Caixa de dades */
-    .data-box {
-      border: 1.5px dashed var(--ink-dark);
-      padding: 10px 14px;
-      margin: 10px 0 16px 0;
-      font-size: 11.5pt;
-      color: var(--ink-dark);
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    .data-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 4px 0;
-      gap: 12px;
-      flex-wrap: wrap;
     }
 
     /* Línies de fórmula */
     .math-line {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0 8px 18px;
       font-size: 12.5pt;
+      line-height: 1.55;
       color: var(--ink-blue);
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    .hess-line {
+      margin: 6px 0 8px 10px;
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
-      margin: 6px 0 6px 18px;
-      font-size: 12pt;
-      color: var(--ink-blue);
+      gap: 6px;
       break-inside: avoid;
       page-break-inside: avoid;
-      gap: 10px;
     }
 
-    .hess-sum-bar {
-      border-top: 1.8px solid var(--ink-blue);
-      margin: 10px 0 8px 18px;
-      padding-top: 6px;
+    /* Línia de separació per a la suma de la llei de Hess */
+    .sum-rule {
+      border-top: 1.5px solid var(--ink-blue);
+      margin: 6px 0 8px 10px;
+      width: 92%;
     }
 
-    /* Fraccions rectes en HTML/CSS */
+    /* Fraccions HTML/CSS amb línia recta */
     .frac {
       display: inline-flex;
       flex-direction: column;
       align-items: center;
       vertical-align: middle;
-      margin: 0 3px;
+      margin: 0 2px;
       line-height: 1.15;
     }
 
     .frac .num {
-      border-bottom: 1.6px solid var(--ink-blue);
+      border-bottom: 1.5px solid currentColor;
       border-radius: 0;
-      padding: 0 4px 2px 4px;
+      padding: 0 5px 2px 5px;
       text-align: center;
     }
 
     .frac .den {
-      padding: 2px 4px 0 4px;
+      padding: 2px 5px 0 5px;
       text-align: center;
+    }
+
+    /* Ressaltats en vermell */
+    .red-accent {
+      color: var(--ink-red);
+      font-weight: 700;
     }
 
     /* Requadres de resultat final */
@@ -264,23 +295,17 @@
       display: inline-block;
       border: 2px solid var(--ink-red);
       color: var(--ink-red);
-      font-weight: 700;
       font-size: 13pt;
-      padding: 5px 14px;
-      margin: 10px 0 10px 18px;
+      font-weight: 700;
+      padding: 6px 14px;
+      margin: 8px 0 10px 10px;
+      border-radius: 3px;
       background-color: rgba(201, 42, 42, 0.04);
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .cancel {
-      text-decoration: line-through;
-      text-decoration-color: var(--ink-red);
-      text-decoration-thickness: 1.5px;
-      opacity: 0.75;
-    }
-
-    /* Estils d'impressió estrictes */
+    /* Impressió */
     @media print {
       @page {
         size: A4 portrait;
@@ -288,18 +313,18 @@
       }
 
       html, body {
-        background-color: #ffffff;
+        background: #ffffff;
         margin: 0;
         padding: 0;
-        print-color-adjust: exact;
-        -webkit-print-color-adjust: exact;
+        display: block;
       }
 
       body.print-grid {
         background-image:
-          linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
-          linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
-        background-size: var(--grid-size) var(--grid-size);
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        background-position: 0 0;
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
       }
@@ -308,10 +333,11 @@
         display: none !important;
       }
 
-      .workspace {
+      .viewer {
         padding: 0;
         margin: 0;
         display: block;
+        overflow: visible;
       }
 
       .page-a4 {
@@ -321,135 +347,140 @@
         box-shadow: none;
         transform: none !important;
         margin: 0;
-        background: transparent;
-      }
-
-      .grid-paper {
-        background-image: none;
+        background: transparent !important;
       }
     }
   </style>
 </head>
-<body class="print-grid">
+<body>
 
   <div class="toolbar no-print">
-    <button id="btnWhite" onclick="setPaper('white')">Paper Blanc</button>
-    <button id="btnGrid" class="active" onclick="setPaper('grid')">Paper Quadriculat</button>
-    <button onclick="changeZoom(-0.1)">Zoom -</button>
-    <button onclick="changeZoom(0.1)">Zoom +</button>
-    <button onclick="fitWidth()">Ajusta a l'amplada</button>
-    <button onclick="fitHeight()">Ajusta a l'alçada</button>
-    <button class="btn-print" onclick="window.print()">Imprimir / Desar PDF</button>
+    <div class="toolbar-group">
+      <button id="btnWhite" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btnGrid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="toolbar-group">
+      <button onclick="changeZoom(-0.1)">Zoom −</button>
+      <span id="zoomLabel" class="zoom-indicator">100%</span>
+      <button onclick="changeZoom(0.1)">Zoom +</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="toolbar-group">
+      <button class="btn-print" onclick="window.print()">Imprimir / Desar PDF</button>
+    </div>
   </div>
 
-  <div class="workspace">
-    <div id="page" class="page-a4 grid-paper">
+  <div class="viewer" id="viewer">
+    <main class="page-a4" id="page">
 
       <div class="header-box">
-        <h1>Exercici 3 — Termoquímica (Llei de Hess)</h1>
+        <h1>Exercici 3 — Termoquímica: llei de Hess</h1>
       </div>
 
       <div class="enunciat">
         <p><strong>Exercici 3 (2 punts)</strong> Determina l’entalpia molar de formació de l’àcid nitrós dissolt [<span>HNO<sub>2</sub>(aq)</span>] a partir de les següents dades:</p>
         <ul>
-          <li><span>NH<sub>4</sub>NO<sub>2</sub>(aq) &rarr; N<sub>2</sub>(g) + 2 H<sub>2</sub>O(l) &nbsp;&nbsp;&Delta;<em>H</em> = &minus;76,5 kcal</span></li>
-          <li><span>NH<sub>3</sub>(aq) + HNO<sub>2</sub>(aq) &rarr; NH<sub>4</sub>NO<sub>2</sub>(aq) &nbsp;&nbsp;&Delta;<em>H</em> = &minus;9,0 kcal</span></li>
-          <li><span>2 NH<sub>3</sub>(aq) &rarr; N<sub>2</sub>(g) + 3 H<sub>2</sub>(g) &nbsp;&nbsp;&Delta;<em>H</em> = 40,6 kcal</span></li>
-          <li><span>Entalpia molar de formació de l’aigua líquida = &minus;68,3 kcal/mol</span></li>
+          <li><span>NH<sub>4</sub>NO<sub>2</sub>(aq) <span class="sym">→</span> N<sub>2</sub>(g) + 2 H<sub>2</sub>O(l) &nbsp;&nbsp; <span class="sym">Δ</span><em>H</em> = <span class="sym">−</span>76,5 kcal</span></li>
+          <li><span>NH<sub>3</sub>(aq) + HNO<sub>2</sub>(aq) <span class="sym">→</span> NH<sub>4</sub>NO<sub>2</sub>(aq) &nbsp;&nbsp; <span class="sym">Δ</span><em>H</em> = <span class="sym">−</span>9,0 kcal</span></li>
+          <li><span>2 NH<sub>3</sub>(aq) <span class="sym">→</span> N<sub>2</sub>(g) + 3 H<sub>2</sub>(g) &nbsp;&nbsp; <span class="sym">Δ</span><em>H</em> = 40,6 kcal</span></li>
+          <li>Entalpia molar de formació de l’aigua líquida = <span class="sym">−</span>68,3 kcal/mol</li>
         </ul>
       </div>
 
-      <!-- REACCIÓ OBJECTIU -->
-      <div class="section-title">1. Reacció objectiu</div>
-      <div class="step-note">La reacció de formació d’1 mol d’àcid nitrós dissolt (<span>HNO<sub>2</sub>(aq)</span>) a partir dels seus elements en estat estàndard és:</div>
-      <div class="math-line">
-        <span><span class="frac"><span class="num">1</span><span class="den">2</span></span> H<sub>2</sub>(g) + <span class="frac"><span class="num">1</span><span class="den">2</span></span> N<sub>2</sub>(g) + O<sub>2</sub>(g) &rarr; HNO<sub>2</sub>(aq)</span>
-        <span style="margin-left: 16px;">&Delta;<em>H</em>&deg;<sub>f</sub>(HNO<sub>2</sub>, aq) = ?</span>
-      </div>
-
-      <!-- EQUACIONS DONADES -->
-      <div class="section-title">2. Equacions termoquímiques donades</div>
       <div class="data-box">
-        <div class="data-row">
-          <span><strong>(1)</strong> &nbsp;NH<sub>4</sub>NO<sub>2</sub>(aq) &rarr; N<sub>2</sub>(g) + 2 H<sub>2</sub>O(l)</span>
-          <span>&Delta;<em>H</em><sub>1</sub> = &minus;76,5 kcal</span>
-        </div>
-        <div class="data-row">
-          <span><strong>(2)</strong> &nbsp;NH<sub>3</sub>(aq) + HNO<sub>2</sub>(aq) &rarr; NH<sub>4</sub>NO<sub>2</sub>(aq)</span>
-          <span>&Delta;<em>H</em><sub>2</sub> = &minus;9,0 kcal</span>
-        </div>
-        <div class="data-row">
-          <span><strong>(3)</strong> &nbsp;2 NH<sub>3</sub>(aq) &rarr; N<sub>2</sub>(g) + 3 H<sub>2</sub>(g)</span>
-          <span>&Delta;<em>H</em><sub>3</sub> = +40,6 kcal</span>
-        </div>
-        <div class="data-row">
-          <span><strong>(4)</strong> &nbsp;H<sub>2</sub>(g) + <span class="frac"><span class="num">1</span><span class="den">2</span></span> O<sub>2</sub>(g) &rarr; H<sub>2</sub>O(l)</span>
-          <span>&Delta;<em>H</em><sub>4</sub> = &minus;68,3 kcal</span>
+        <div class="data-box-title">Equacions termoquímiques numerades:</div>
+        <div class="data-grid">
+          <div><span>(1) NH<sub>4</sub>NO<sub>2</sub>(aq) <span class="sym">→</span> N<sub>2</sub>(g) + 2 H<sub>2</sub>O(l) &nbsp;&nbsp;&nbsp; <span class="sym">Δ</span><em>H</em><sub>1</sub> = <span class="sym">−</span>76,5 kcal</span></div>
+          <div><span>(2) NH<sub>3</sub>(aq) + HNO<sub>2</sub>(aq) <span class="sym">→</span> NH<sub>4</sub>NO<sub>2</sub>(aq) &nbsp;&nbsp;&nbsp; <span class="sym">Δ</span><em>H</em><sub>2</sub> = <span class="sym">−</span>9,0 kcal</span></div>
+          <div><span>(3) 2 NH<sub>3</sub>(aq) <span class="sym">→</span> N<sub>2</sub>(g) + 3 H<sub>2</sub>(g) &nbsp;&nbsp;&nbsp; <span class="sym">Δ</span><em>H</em><sub>3</sub> = +40,6 kcal</span></div>
+          <div><span>(4) H<sub>2</sub>(g) +</span> <span class="frac"><span class="num">1</span><span class="den">2</span></span> <span>O<sub>2</sub>(g) <span class="sym">→</span> H<sub>2</sub>O(l) &nbsp;&nbsp;&nbsp; <span class="sym">Δ</span><em>H</em><sub>4</sub> = <span class="sym">−</span>68,3 kcal</span></div>
         </div>
       </div>
 
-      <!-- APLICACIÓ DE LA LLEI DE HESS -->
-      <div class="section-title">3. Aplicació de la llei de Hess</div>
-      <div class="step-note">Combinem les equacions anteriors per obtenir la reacció objectiu:</div>
-      <div class="step-note">&bull; Invertim <strong>(1)</strong> i <strong>(2)</strong> per situar <span>HNO<sub>2</sub>(aq)</span> als productes i eliminar <span>NH<sub>4</sub>NO<sub>2</sub>(aq)</span>.</div>
-      <div class="step-note">&bull; Multipliquem <strong>(3)</strong> per <span><span class="frac"><span class="num">1</span><span class="den">2</span></span></span> per eliminar <span>NH<sub>3</sub>(aq)</span>.</div>
-      <div class="step-note">&bull; Multipliquem <strong>(4)</strong> per <span>2</span> per eliminar les <span>2 H<sub>2</sub>O(l)</span>.</div>
+      <!-- Pas 1: Reacció objectiu -->
+      <div class="section-title">1. Reacció objectiu (formació d’1 mol de HNO<sub>2</sub>)</div>
+      <div class="step-note">Volem trobar la variació d’entalpia de la reacció de formació d’un mol d’àcid nitrós dissolt a partir dels seus elements en el seu estat estàndard:</div>
 
-      <div class="hess-line">
-        <span><strong>&minus;(1):</strong> &nbsp;N<sub>2</sub>(g) + <span class="cancel">2 H<sub>2</sub>O(l)</span> &rarr; <span class="cancel">NH<sub>4</sub>NO<sub>2</sub>(aq)</span></span>
-        <span>&Delta;<em>H</em> = +76,5 kcal</span>
-      </div>
-      <div class="hess-line">
-        <span><strong>&minus;(2):</strong> &nbsp;<span class="cancel">NH<sub>4</sub>NO<sub>2</sub>(aq)</span> &rarr; <span class="cancel">NH<sub>3</sub>(aq)</span> + HNO<sub>2</sub>(aq)</span>
-        <span>&Delta;<em>H</em> = +9,0 kcal</span>
-      </div>
-      <div class="hess-line">
-        <span><strong>+<span class="frac"><span class="num">1</span><span class="den">2</span></span>(3):</strong> &nbsp;<span class="cancel">NH<sub>3</sub>(aq)</span> &rarr; <span class="frac"><span class="num">1</span><span class="den">2</span></span> N<sub>2</sub>(g) + <span class="frac"><span class="num">3</span><span class="den">2</span></span> H<sub>2</sub>(g)</span>
-        <span>&Delta;<em>H</em> = +20,3 kcal</span>
-      </div>
-      <div class="hess-line">
-        <span><strong>+2(4):</strong> &nbsp;2 H<sub>2</sub>(g) + O<sub>2</sub>(g) &rarr; <span class="cancel">2 H<sub>2</sub>O(l)</span></span>
-        <span>&Delta;<em>H</em> = &minus;136,6 kcal</span>
-      </div>
-
-      <div class="hess-sum-bar">
-        <div class="hess-line" style="margin-left: 0; font-weight: 700;">
-          <span><span class="frac"><span class="num">1</span><span class="den">2</span></span> H<sub>2</sub>(g) + <span class="frac"><span class="num">1</span><span class="den">2</span></span> N<sub>2</sub>(g) + O<sub>2</sub>(g) &rarr; HNO<sub>2</sub>(aq)</span>
-          <span>&Delta;<em>H</em>&deg;<sub>f</sub> = &minus;30,8 kcal/mol</span>
-        </div>
-      </div>
-
-      <div class="step-note">Càlcul simbòlic i numèric de l’entalpia total:</div>
       <div class="math-line">
-        <span>&Delta;<em>H</em>&deg;<sub>f</sub> = &minus;&Delta;<em>H</em><sub>1</sub> &minus; &Delta;<em>H</em><sub>2</sub> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> &Delta;<em>H</em><sub>3</sub> + 2 &Delta;<em>H</em><sub>4</sub></span>
-      </div>
-      <div class="math-line">
-        <span>&Delta;<em>H</em>&deg;<sub>f</sub> = 76,5 + 9,0 + 20,3 &minus; 136,6 = 105,8 &minus; 136,6 = &minus;30,8 kcal/mol</span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>H<sub>2</sub>(g) +</span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>N<sub>2</sub>(g) + O<sub>2</sub>(g)</span>
+        <span class="sym red-accent">→</span>
+        <span>HNO<sub>2</sub>(aq) &nbsp;&nbsp;&nbsp; <span class="sym">Δ</span><em>H</em><sub>f</sub><sup><span class="sym">°</span></sup> = ?</span>
       </div>
 
+      <!-- Pas 2: Aplicació de la llei de Hess -->
+      <div class="section-title">2. Combinació de les equacions (llei de Hess)</div>
+      <div class="step-note">Manipulem les equacions (1)–(4) per obtenir la reacció objectiu:</div>
+      <div class="step-note">• <strong>Invertim (1)</strong> i <strong>invertim (2)</strong> perquè <span>HNO<sub>2</sub>(aq)</span> quedi als productes i se simplifiqui <span>NH<sub>4</sub>NO<sub>2</sub>(aq)</span>.</div>
+      <div class="step-note">• <strong>Multipliquem (3) per 1/2</strong> per eliminar <span>NH<sub>3</sub>(aq)</span> als reactius.</div>
+      <div class="step-note">• <strong>Multipliquem (4) per 2</strong> per eliminar <span>2 H<sub>2</sub>O(l)</span> i obtenir <span>O<sub>2</sub>(g)</span> als reactius.</div>
+
+      <div class="math-line">
+        <span><span class="sym">−</span>(1): &nbsp; N<sub>2</sub>(g) + 2 H<sub>2</sub>O(l) <span class="sym">→</span> NH<sub>4</sub>NO<sub>2</sub>(aq) &nbsp;&nbsp; <span class="sym">Δ</span><em>H</em> = +76,5 kcal</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">−</span>(2): &nbsp; NH<sub>4</sub>NO<sub>2</sub>(aq) <span class="sym">→</span> NH<sub>3</sub>(aq) + HNO<sub>2</sub>(aq) &nbsp;&nbsp; <span class="sym">Δ</span><em>H</em> = +9,0 kcal</span>
+      </div>
+
+      <div class="math-line">
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>(3): &nbsp; NH<sub>3</sub>(aq) <span class="sym">→</span></span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>N<sub>2</sub>(g) +</span>
+        <span class="frac"><span class="num">3</span><span class="den">2</span></span>
+        <span>H<sub>2</sub>(g) &nbsp;&nbsp; <span class="sym">Δ</span><em>H</em> = +20,3 kcal</span>
+      </div>
+
+      <div class="math-line">
+        <span>2(4): &nbsp; 2 H<sub>2</sub>(g) + O<sub>2</sub>(g) <span class="sym">→</span> 2 H<sub>2</sub>O(l) &nbsp;&nbsp; <span class="sym">Δ</span><em>H</em> = <span class="sym">−</span>136,6 kcal</span>
+      </div>
+
+      <div class="sum-rule"></div>
+
+      <div class="math-line">
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>H<sub>2</sub>(g) +</span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span>N<sub>2</sub>(g) + O<sub>2</sub>(g)</span>
+        <span class="sym red-accent">→</span>
+        <span>HNO<sub>2</sub>(aq)</span>
+      </div>
+
+      <!-- Pas 3: Càlcul final -->
+      <div class="section-title">3. Càlcul de l’entalpia molar de formació</div>
+      <div class="step-note">Sumem les variacions d’entalpia corresponents a les equacions modificades:</div>
+
+      <div class="math-line">
+        <span><span class="sym">Δ</span><em>H</em><sub>f</sub><sup><span class="sym">°</span></sup> = <span class="sym">−</span><span class="sym">Δ</span><em>H</em><sub>1</sub> <span class="sym">−</span> <span class="sym">Δ</span><em>H</em><sub>2</sub> +</span>
+        <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+        <span><span class="sym">Δ</span><em>H</em><sub>3</sub> + 2 <span class="sym">·</span> <span class="sym">Δ</span><em>H</em><sub>4</sub></span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">Δ</span><em>H</em><sub>f</sub><sup><span class="sym">°</span></sup> = 76,5 + 9,0 + 20,3 <span class="sym">−</span> 136,6 = 105,8 <span class="sym">−</span> 136,6 = <span class="sym">−</span>30,8 kcal/mol</span>
+      </div>
+
+      <div class="step-note">Expressem el resultat final en kcal/mol (i la seva equivalència en kJ/mol, sabent que 1 kcal = 4,184 kJ):</div>
       <div class="result-box">
-        <span>&Delta;<em>H</em>&deg;<sub>f</sub>(HNO<sub>2</sub>, aq) = &minus;30,8 kcal/mol</span>
+        <span><span class="sym">Δ</span><em>H</em><sub>f</sub><sup><span class="sym">°</span></sup>(HNO<sub>2</sub>, aq) = <span class="sym">−</span>30,8 kcal/mol &nbsp;(<span class="sym">−</span>129 kJ/mol)</span>
       </div>
 
-      <div class="step-note" style="margin-top: 10px;">Equivalent en unitats del Sistema Internacional (<span>1 kcal = 4,184 kJ</span>):</div>
-      <div class="math-line">
-        <span>&Delta;<em>H</em>&deg;<sub>f</sub> = &minus;30,8 kcal/mol &middot; <span class="frac"><span class="num">4,184 kJ</span><span class="den">1 kcal</span></span> = &minus;128,87 kJ/mol &approx; &minus;129 kJ/mol</span>
-      </div>
-      <div class="result-box">
-        <span>&Delta;<em>H</em>&deg;<sub>f</sub>(HNO<sub>2</sub>, aq) = &minus;129 kJ/mol</span>
-      </div>
-
-    </div>
+    </main>
   </div>
 
   <script>
     let currentZoom = 1;
     const page = document.getElementById('page');
+    const zoomLabel = document.getElementById('zoomLabel');
     const btnWhite = document.getElementById('btnWhite');
     const btnGrid = document.getElementById('btnGrid');
 
-    function setPaper(mode) {
-      if (mode === 'grid') {
+    function setPaper(type) {
+      if (type === 'grid') {
         page.classList.add('grid-paper');
         document.body.classList.add('print-grid');
         btnGrid.classList.add('active');
@@ -464,26 +495,28 @@
 
     function applyZoom() {
       page.style.transform = `scale(${currentZoom})`;
+      zoomLabel.textContent = `${Math.round(currentZoom * 100)}%`;
     }
 
     function changeZoom(delta) {
-      currentZoom = Math.max(0.4, Math.min(2.0, +(currentZoom + delta).toFixed(2)));
+      currentZoom = Math.min(2.5, Math.max(0.4, currentZoom + delta));
       applyZoom();
     }
 
     function fitWidth() {
-      const workspaceWidth = window.innerWidth - 40;
+      const availableWidth = window.innerWidth - 48;
       const pageWidth = page.offsetWidth;
-      currentZoom = Math.min(1.5, workspaceWidth / pageWidth);
+      currentZoom = Math.min(2.0, Math.max(0.4, availableWidth / pageWidth));
       applyZoom();
     }
 
     function fitHeight() {
-      const workspaceHeight = window.innerHeight - 90;
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availableHeight = window.innerHeight - toolbarHeight - 48;
       const pageHeight = page.offsetHeight;
-      currentZoom = Math.min(1.2, workspaceHeight / pageHeight);
+      currentZoom = Math.min(2.0, Math.max(0.4, availableHeight / pageHeight));
       applyZoom();
     }
   </script>
-</body>
-</html>
+
+</body></html>
