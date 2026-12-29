@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercici 11 — Entalpia de descomposició del carbonat de calci</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #d9d9d9;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (no s'imprimeix) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background-color: #2b2b2b;
+      color: #ffffff;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      border-right: 1px solid #555;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+    }
+
+    .toolbar button {
+      background-color: #404040;
+      color: #ffffff;
+      border: 1px solid #666;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .toolbar button:hover {
+      background-color: #555;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      border-color: #87beeb;
+      font-weight: bold;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      border-color: #e03131;
+      font-weight: bold;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-level {
+      min-width: 42px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    /* Contenidor per centrar i escalar el full */
+    .viewport {
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      padding: 20mm;
+      background-color: #ffffff;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+      transform-origin: top center;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Quadrícula suau blau cel de 5 mm (només quan s'activa) */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Compatibilitat de símbols grecs i matemàtics amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs estrictes */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup {
+      top: -0.45em;
+    }
+    sub {
+      bottom: -0.25em;
+    }
+
+    /* Encapçalament principal */
+    .header-box {
+      margin-bottom: 14px;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      margin: 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.3;
+    }
+
+    /* Caixa d'enunciat (estil obligatori) */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-box-title {
+      font-weight: 700;
+      color: #1a4388;
+      margin-bottom: 6px;
+      text-decoration: underline;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 16px;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0 4px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 4px 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Fraccions rectes */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.2;
+    }
+
+    .frac .num {
+      border-bottom: 1.5px solid #1a4388;
+      border-radius: 0;
+      padding: 0 5px 1px 5px;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 1px 5px 0 5px;
+      text-align: center;
+    }
+
+    .arrow-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Resultats finals (estil obligatori) */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Esquema SVG */
+    .diagram-wrapper {
+      margin: 12px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Estils d'impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+        display: block;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewport {
+        padding: 0;
+        display: block;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+
+      .enunciat {
+        background-color: #f4f4f4 !important;
+        border: none !important;
+        border-left: 3px solid #2b2b2b !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .result-box {
+        background-color: #fff5f5 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de controls (no-print) -->
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)">Zoom -</button>
+      <span class="zoom-level" id="zoom-display">100%</span>
+      <button onclick="changeZoom(0.1)">Zoom +</button>
+      <button onclick="fitWidth()">Ajustar amplada</button>
+      <button onclick="fitHeight()">Ajustar alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desar PDF</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="page-a4" id="page">
+
+      <div class="header-box">
+        <h1>Exercici 11 — Entalpia de descomposició del carbonat de calci</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 11 (1,5 punts)</strong> Determineu la quantitat de calor que es necessita per produir 7000 quilograms d’òxid de calci a partir de carbonat de calci, si el rendiment de la reacció de descomposició és del 90 %.</p>
+        <p>Dades: Entalpies estàndard de formació (en kJ/mol): CaCO<sub>3</sub> = <span class="sym">&minus;</span>1209,6; CaO = <span class="sym">&minus;</span>635,1; CO<sub>2</sub> = <span class="sym">&minus;</span>393,3.</p>
+      </div>
+
+      <div class="data-box">
+        <div class="data-box-title">Dades i masses atòmiques:</div>
+        <div class="data-grid">
+          <div><span><em>m</em><sub>real</sub>(CaO) = 7000 kg = 7,00 <span class="sym">&middot;</span> 10<sup>6</sup> g</span></div>
+          <div><span>Rendiment (<em>R</em>) = 90 %</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(CaCO<sub>3</sub>, s) = <span class="sym">&minus;</span>1209,6 kJ/mol</span></div>
+          <div><span><em>M</em>(Ca) = 40,1 g/mol ; <em>M</em>(O) = 16,0 g/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(CaO, s) = <span class="sym">&minus;</span>635,1 kJ/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(CO<sub>2</sub>, g) = <span class="sym">&minus;</span>393,3 kJ/mol</span></div>
+        </div>
+      </div>
+
+      <div class="section-title">1. Equació química ajustada i entalpia de reacció (<span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup>)</div>
+      <div class="step-note">En la descomposició tèrmica del carbonat de calci s’obté òxid de calci sòlid i diòxid de carboni gasós:</div>
+      <div class="math-line">
+        <span>CaCO<sub>3</sub>(s) <span class="sym arrow-red">&rarr;</span> CaO(s) + CO<sub>2</sub>(g)</span>
+      </div>
+      <div class="step-note">Apliquem la llei de Hess utilitzant les entalpies estàndard de formació (productes menys reactius):</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&sum;</span> <em>n</em><sub>p</sub> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(productes) <span class="sym">&minus;</span> <span class="sym">&sum;</span> <em>n</em><sub>r</sub> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(reactius)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = [<span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(CaO) + <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(CO<sub>2</sub>)] <span class="sym">&minus;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(CaCO<sub>3</sub>)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = [<span class="sym">&minus;</span>635,1 + (<span class="sym">&minus;</span>393,3)] <span class="sym">&minus;</span> (<span class="sym">&minus;</span>1209,6) = <span class="sym">&minus;</span>1028,4 + 1209,6 = +181,2 kJ/mol</span>
+      </div>
+      <div class="step-note">El signe positiu indica que la reacció és endotèrmica (cal subministrar 181,2 kJ per cada mol de CaCO<sub>3</sub> que reacciona).</div>
+
+      <!-- Esquema entàlpic en SVG -->
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 460 140" width="410" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Kalam', cursive;">
+          <!-- Eix vertical -->
+          <line x1="50" y1="125" x2="50" y2="18" stroke="#1a4388" stroke-width="2" />
+          <polygon points="45,24 50,12 55,24" fill="#1a4388" />
+          <text x="28" y="25" fill="#1a4388" font-size="14" font-style="italic">H</text>
+
+          <!-- Nivell reactius -->
+          <line x1="70" y1="108" x2="210" y2="108" stroke="#1a4388" stroke-width="2.5" />
+          <text x="90" y="126" fill="#1a4388" font-size="12.5">CaCO₃(s)</text>
+          <text x="155" y="126" fill="#1a4388" font-size="11">(−1209,6 kJ)</text>
+
+          <!-- Nivell productes -->
+          <line x1="250" y1="36" x2="405" y2="36" stroke="#1a4388" stroke-width="2.5" />
+          <text x="255" y="28" fill="#1a4388" font-size="12.5">CaO(s) + CO₂(g)</text>
+          <text x="355" y="28" fill="#1a4388" font-size="11">(−1028,4 kJ)</text>
+
+          <!-- Fletxa vermella de reacció endotèrmica -->
+          <line x1="175" y1="104" x2="175" y2="42" stroke="#c92a2a" stroke-width="2.2" stroke-dasharray="4,3" />
+          <polygon points="170,48 175,36 180,48" fill="#c92a2a" />
+          <text x="184" y="76" fill="#c92a2a" font-size="12.5" font-weight="bold">ΔH°r = +181,2 kJ/mol</text>
+        </svg>
+      </div>
+
+      <div class="section-title">2. Càlcul dels mols reals i teòrics necessaris</div>
+      <div class="step-note">Calculem la massa molar de l’òxid de calci (CaO) i el nombre de mols que es volen produir:</div>
+      <div class="math-line">
+        <span><em>M</em>(CaO) = 40,1 + 16,0 = 56,1 g/mol</span>
+      </div>
+      <div class="math-line">
+        <span><em>n</em><sub>real</sub>(CaO) = </span>
+        <div class="frac">
+          <div class="num"><em>m</em><sub>real</sub></div>
+          <div class="den"><em>M</em></div>
+        </div>
+        <span> = </span>
+        <div class="frac">
+          <div class="num">7,00 <span class="sym">&middot;</span> 10<sup>6</sup> g</div>
+          <div class="den">56,1 g/mol</div>
+        </div>
+        <span> = 1,248 <span class="sym">&middot;</span> 10<sup>5</sup> mol de CaO</span>
+      </div>
+      <div class="step-note">Com que el rendiment del procés és del 90 %, per obtenir aquesta quantitat real ha de reaccionar un nombre superior de mols teòrics de CaCO<sub>3</sub> (estequiometria 1:1):</div>
+      <div class="math-line">
+        <span><em>n</em><sub>teòric</sub>(CaCO<sub>3</sub>) = </span>
+        <div class="frac">
+          <div class="num"><em>n</em><sub>real</sub>(CaO)</div>
+          <div class="den"><em>R</em></div>
+        </div>
+        <span> = </span>
+        <div class="frac">
+          <div class="num">1,248 <span class="sym">&middot;</span> 10<sup>5</sup> mol</div>
+          <div class="den">0,90</div>
+        </div>
+        <span> = 1,386 <span class="sym">&middot;</span> 10<sup>5</sup> mol</span>
+      </div>
+
+      <div class="section-title">3. Quantitat de calor necessària</div>
+      <div class="step-note">Multipliquem els mols teòrics de carbonat de calci que han de descompondre’s per l’entalpia molar de la reacció:</div>
+      <div class="math-line">
+        <span><em>Q</em> = <em>n</em><sub>teòric</sub> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = (1,386 <span class="sym">&middot;</span> 10<sup>5</sup> mol) <span class="sym">&middot;</span> (181,2 kJ/mol) = 2,512 <span class="sym">&middot;</span> 10<sup>7</sup> kJ</span>
+      </div>
+      <div class="step-note">Expressem el resultat final amb tres xifres significatives:</div>
+
+      <div class="result-wrapper">
+        <div class="result-box"><span><em>Q</em> = 2,51 <span class="sym">&middot;</span> 10<sup>7</sup> kJ</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1.0;
+    const pageEl = document.getElementById('page');
+    const bodyEl = document.body;
+    const zoomDisplay = document.getElementById('zoom-display');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        pageEl.classList.add('grid-paper');
+        bodyEl.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        pageEl.classList.remove('grid-paper');
+        bodyEl.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom() {
+      pageEl.style.transform = `scale(${currentZoom})`;
+      zoomDisplay.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      applyZoom();
+    }
+
+    function fitWidth() {
+      const availableWidth = window.innerWidth - 60;
+      const pageWidth = pageEl.offsetWidth;
+      if (pageWidth > 0) {
+        currentZoom = Math.min(1.8, Math.max(0.4, availableWidth / pageWidth));
+        applyZoom();
+      }
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight || 50;
+      const availableHeight = window.innerHeight - toolbarHeight - 50;
+      const pageHeight = pageEl.offsetHeight;
+      if (pageHeight > 0) {
+        currentZoom = Math.min(1.8, Math.max(0.4, availableHeight / pageHeight));
+        applyZoom();
+      }
+    }
+  </script>
+</body>
+</html>

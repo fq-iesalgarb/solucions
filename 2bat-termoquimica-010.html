@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercici 10 — Entalpia d’hidrogenació de l’etè</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #d9d9d9;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (no s'imprimeix) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background-color: #2b2b2b;
+      color: #ffffff;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      border-right: 1px solid #555;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+    }
+
+    .toolbar button {
+      background-color: #404040;
+      color: #ffffff;
+      border: 1px solid #666;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .toolbar button:hover {
+      background-color: #555;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      border-color: #87beeb;
+      font-weight: bold;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      border-color: #e03131;
+      font-weight: bold;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-level {
+      min-width: 42px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    /* Contenidor per centrar i escalar el full */
+    .viewport {
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      padding: 20mm;
+      background-color: #ffffff;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+      transform-origin: top center;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Quadrícula suau blau cel de 5 mm (només quan s'activa) */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Compatibilitat de símbols grecs i matemàtics amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs estrictes */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup {
+      top: -0.45em;
+    }
+    sub {
+      bottom: -0.25em;
+    }
+
+    /* Encapçalament principal */
+    .header-box {
+      margin-bottom: 14px;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      margin: 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.3;
+    }
+
+    /* Caixa d'enunciat (estil obligatori) */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-box-title {
+      font-weight: 700;
+      color: #1a4388;
+      margin-bottom: 6px;
+      text-decoration: underline;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 16px;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0 4px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 4px 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .arrow-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Resultats finals (estil obligatori) */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Esquema SVG */
+    .diagram-wrapper {
+      margin: 12px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Estils d'impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+        display: block;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewport {
+        padding: 0;
+        display: block;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+
+      .enunciat {
+        background-color: #f4f4f4 !important;
+        border: none !important;
+        border-left: 3px solid #2b2b2b !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .result-box {
+        background-color: #fff5f5 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de controls (no-print) -->
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)">Zoom -</button>
+      <span class="zoom-level" id="zoom-display">100%</span>
+      <button onclick="changeZoom(0.1)">Zoom +</button>
+      <button onclick="fitWidth()">Ajustar amplada</button>
+      <button onclick="fitHeight()">Ajustar alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desar PDF</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="page-a4" id="page">
+
+      <div class="header-box">
+        <h1>Exercici 10 — Entalpia d’hidrogenació de l’etè</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 10 (3 punts)</strong> Determina la variació d’entalpia estàndard de la reacció d’hidrogenació de l’etè (C<sub>2</sub>H<sub>4</sub>):</p>
+        <p>a) A partir de les entalpies estàndard de formació: <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(etè) = 52,3 kJ/mol; <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(età) = <span class="sym">&minus;</span>84,6 kJ/mol.</p>
+        <p>b) Utilitzant les entalpies estàndard d’enllaç: <em>E</em>(C=C) = 610 kJ/mol; <em>E</em>(H&ndash;H) = 436 kJ/mol; <em>E</em>(C&ndash;C) = 347 kJ/mol; <em>E</em>(C&ndash;H) = 415 kJ/mol.</p>
+        <p>c) Amb les entalpies estàndard de combustió de l’età (<span class="sym">&minus;</span>1560,95 kJ/mol) i de l’etè (<span class="sym">&minus;</span>1411,93 kJ/mol) i l’entalpia de formació de l’aigua (<span class="sym">&minus;</span>285,50 kJ/mol).</p>
+      </div>
+
+      <div class="data-box">
+        <div class="data-box-title">Reacció d’hidrogenació i dades:</div>
+        <div class="data-grid">
+          <div style="grid-column: 1 / -1;"><span><strong>Equació ajustada:</strong> C<sub>2</sub>H<sub>4</sub>(g) + H<sub>2</sub>(g) <span class="sym arrow-red">&rarr;</span> C<sub>2</sub>H<sub>6</sub>(g)</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>, g) = +52,3 kJ/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>6</sub>, g) = <span class="sym">&minus;</span>1560,95 kJ/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>6</sub>, g) = <span class="sym">&minus;</span>84,6 kJ/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>, g) = <span class="sym">&minus;</span>1411,93 kJ/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(H<sub>2</sub>, g) = 0 kJ/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(H<sub>2</sub>O, l) = <span class="sym">&minus;</span>285,50 kJ/mol</span></div>
+        </div>
+      </div>
+
+      <!-- APARTAT A -->
+      <div class="section-title">a) A partir de les entalpies estàndard de formació</div>
+      <div class="step-note">Apliquem la llei de Hess (entalpia de formació dels productes menys la dels reactius):</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&sum;</span> <em>n</em><sub>p</sub> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(productes) <span class="sym">&minus;</span> <span class="sym">&sum;</span> <em>n</em><sub>r</sub> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(reactius)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>6</sub>, g) <span class="sym">&minus;</span> [<span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>, g) + <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(H<sub>2</sub>, g)]</span>
+      </div>
+      <div class="step-note">Substituïm els valors numèrics (en kJ/mol):</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = (<span class="sym">&minus;</span>84,6) <span class="sym">&minus;</span> (52,3 + 0) = <span class="sym">&minus;</span>136,9 kJ/mol</span>
+      </div>
+      <div class="result-wrapper">
+        <div class="result-box"><span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&minus;</span>137 kJ/mol</span></div>
+      </div>
+
+      <!-- APARTAT B -->
+      <div class="section-title">b) Utilitzant les entalpies estàndard d’enllaç</div>
+      <div class="step-note">Identifiquem els enllaços que es trenquen (reactius) i els que es formen (productes):</div>
+
+      <!-- Diagrama estructural SVG -->
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 500 105" width="460" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Kalam', cursive; font-size: 13px;">
+          <!-- Etè (C2H4) -->
+          <text x="20" y="25" fill="#1a4388">H</text>
+          <text x="20" y="85" fill="#1a4388">H</text>
+          <line x1="34" y1="27" x2="54" y2="45" stroke="#1a4388" stroke-width="1.8" />
+          <line x1="34" y1="73" x2="54" y2="55" stroke="#1a4388" stroke-width="1.8" />
+          <text x="54" y="55" fill="#1a4388">C</text>
+          <line x1="68" y1="48" x2="96" y2="48" stroke="#c92a2a" stroke-width="2" />
+          <line x1="68" y1="53" x2="96" y2="53" stroke="#c92a2a" stroke-width="2" />
+          <text x="98" y="55" fill="#1a4388">C</text>
+          <line x1="112" y1="45" x2="132" y2="27" stroke="#1a4388" stroke-width="1.8" />
+          <line x1="112" y1="55" x2="132" y2="73" stroke="#1a4388" stroke-width="1.8" />
+          <text x="135" y="25" fill="#1a4388">H</text>
+          <text x="135" y="85" fill="#1a4388">H</text>
+
+          <!-- Símbol + -->
+          <text x="166" y="55" fill="#1a4388" font-size="18">+</text>
+
+          <!-- H2 -->
+          <text x="195" y="55" fill="#1a4388">H</text>
+          <line x1="210" y1="50" x2="232" y2="50" stroke="#c92a2a" stroke-width="2" />
+          <text x="236" y="55" fill="#1a4388">H</text>
+
+          <!-- Fletxa -->
+          <line x1="265" y1="50" x2="305" y2="50" stroke="#c92a2a" stroke-width="2.2" />
+          <polygon points="300,45 312,50 300,55" fill="#c92a2a" />
+
+          <!-- Età (C2H6) -->
+          <text x="330" y="55" fill="#1a4388">H</text>
+          <line x1="344" y1="50" x2="365" y2="50" stroke="#1a4388" stroke-width="1.8" />
+          <text x="366" y="22" fill="#1a4388">H</text>
+          <line x1="372" y1="26" x2="372" y2="41" stroke="#c92a2a" stroke-width="2" />
+          <text x="366" y="55" fill="#1a4388">C</text>
+          <line x1="372" y1="60" x2="372" y2="75" stroke="#1a4388" stroke-width="1.8" />
+          <text x="366" y="92" fill="#1a4388">H</text>
+
+          <line x1="382" y1="50" x2="412" y2="50" stroke="#c92a2a" stroke-width="2" />
+
+          <text x="415" y="22" fill="#1a4388">H</text>
+          <line x1="421" y1="26" x2="421" y2="41" stroke="#c92a2a" stroke-width="2" />
+          <text x="415" y="55" fill="#1a4388">C</text>
+          <line x1="421" y1="60" x2="421" y2="75" stroke="#1a4388" stroke-width="1.8" />
+          <text x="415" y="92" fill="#1a4388">H</text>
+          <line x1="430" y1="50" x2="451" y2="50" stroke="#1a4388" stroke-width="1.8" />
+          <text x="455" y="55" fill="#1a4388">H</text>
+        </svg>
+      </div>
+
+      <div class="step-note">Apliquem el balanç energètic d’enllaços (els 4 enllaços C&ndash;H que no varien es simplifiquen):</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&sum;</span> <em>E</em>(enllaços trencats) <span class="sym">&minus;</span> <span class="sym">&sum;</span> <em>E</em>(enllaços formats)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = [<em>E</em>(C=C) + <em>E</em>(H&ndash;H) + 4 <em>E</em>(C&ndash;H)] <span class="sym">&minus;</span> [<em>E</em>(C&ndash;C) + 6 <em>E</em>(C&ndash;H)]</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = [<em>E</em>(C=C) + <em>E</em>(H&ndash;H)] <span class="sym">&minus;</span> [<em>E</em>(C&ndash;C) + 2 <em>E</em>(C&ndash;H)]</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = [610 + 436] <span class="sym">&minus;</span> [347 + 2 <span class="sym">&middot;</span> 415] = 1046 <span class="sym">&minus;</span> 1177 = <span class="sym">&minus;</span>131 kJ/mol</span>
+      </div>
+      <div class="result-wrapper">
+        <div class="result-box"><span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&minus;</span>131 kJ/mol</span></div>
+      </div>
+
+      <!-- APARTAT C -->
+      <div class="section-title">c) A partir de les entalpies de combustió i formació de l’aigua</div>
+      <div class="step-note">Escrivim les tres equacions termoquímiques corresponents a les dades:</div>
+      <div class="math-line">
+        <span>(1) C<sub>2</sub>H<sub>6</sub>(g) + 7/2 O<sub>2</sub>(g) <span class="sym">&rarr;</span> 2 CO<sub>2</sub>(g) + 3 H<sub>2</sub>O(l) &nbsp;&nbsp;;&nbsp;&nbsp; <span class="sym">&Delta;</span><em>H</em><sub>1</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&minus;</span>1560,95 kJ/mol</span>
+      </div>
+      <div class="math-line">
+        <span>(2) C<sub>2</sub>H<sub>4</sub>(g) + 3 O<sub>2</sub>(g) <span class="sym">&rarr;</span> 2 CO<sub>2</sub>(g) + 2 H<sub>2</sub>O(l) &nbsp;&nbsp;;&nbsp;&nbsp; <span class="sym">&Delta;</span><em>H</em><sub>2</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&minus;</span>1411,93 kJ/mol</span>
+      </div>
+      <div class="math-line">
+        <span>(3) H<sub>2</sub>(g) + 1/2 O<sub>2</sub>(g) <span class="sym">&rarr;</span> H<sub>2</sub>O(l) &nbsp;&nbsp;;&nbsp;&nbsp; <span class="sym">&Delta;</span><em>H</em><sub>3</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&minus;</span>285,50 kJ/mol</span>
+      </div>
+      <div class="step-note">Per obtenir la reacció buscada, apliquem la llei de Hess combinant: <strong>(2) + (3) <span class="sym">&minus;</span> (1)</strong>:</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&Delta;</span><em>H</em><sub>2</sub><sup><span class="sym">&deg;</span></sup> + <span class="sym">&Delta;</span><em>H</em><sub>3</sub><sup><span class="sym">&deg;</span></sup> <span class="sym">&minus;</span> <span class="sym">&Delta;</span><em>H</em><sub>1</sub><sup><span class="sym">&deg;</span></sup></span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = (<span class="sym">&minus;</span>1411,93) + (<span class="sym">&minus;</span>285,50) <span class="sym">&minus;</span> (<span class="sym">&minus;</span>1560,95)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&minus;</span>1697,43 + 1560,95 = <span class="sym">&minus;</span>136,48 kJ/mol</span>
+      </div>
+      <div class="result-wrapper">
+        <div class="result-box"><span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&minus;</span>136 kJ/mol</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1.0;
+    const pageEl = document.getElementById('page');
+    const bodyEl = document.body;
+    const zoomDisplay = document.getElementById('zoom-display');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        pageEl.classList.add('grid-paper');
+        bodyEl.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        pageEl.classList.remove('grid-paper');
+        bodyEl.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom() {
+      pageEl.style.transform = `scale(${currentZoom})`;
+      zoomDisplay.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      applyZoom();
+    }
+
+    function fitWidth() {
+      const availableWidth = window.innerWidth - 60;
+      const pageWidth = pageEl.offsetWidth;
+      if (pageWidth > 0) {
+        currentZoom = Math.min(1.8, Math.max(0.4, availableWidth / pageWidth));
+        applyZoom();
+      }
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight || 50;
+      const availableHeight = window.innerHeight - toolbarHeight - 50;
+      const pageHeight = pageEl.offsetHeight;
+      if (pageHeight > 0) {
+        currentZoom = Math.min(1.8, Math.max(0.4, availableHeight / pageHeight));
+        applyZoom();
+      }
+    }
+  </script>
+</body>
+</html>

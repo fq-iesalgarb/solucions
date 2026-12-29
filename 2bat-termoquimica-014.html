@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercici 14 — Entalpia de combustió de la hidrazina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #d9d9d9;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (no s'imprimeix) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background-color: #2b2b2b;
+      color: #ffffff;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      border-right: 1px solid #555;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+    }
+
+    .toolbar button {
+      background-color: #404040;
+      color: #ffffff;
+      border: 1px solid #666;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .toolbar button:hover {
+      background-color: #555;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      border-color: #87beeb;
+      font-weight: bold;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      border-color: #e03131;
+      font-weight: bold;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-level {
+      min-width: 42px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    /* Contenidor per centrar i escalar el full */
+    .viewport {
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      padding: 20mm;
+      background-color: #ffffff;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+      transform-origin: top center;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Quadrícula suau blau cel de 5 mm (només quan s'activa) */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Compatibilitat de símbols grecs i matemàtics amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs estrictes */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup {
+      top: -0.45em;
+    }
+    sub {
+      bottom: -0.25em;
+    }
+
+    /* Encapçalament principal */
+    .header-box {
+      margin-bottom: 14px;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      margin: 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.3;
+    }
+
+    /* Caixa d'enunciat (estil obligatori) */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-box-title {
+      font-weight: 700;
+      color: #1a4388;
+      margin-bottom: 6px;
+      text-decoration: underline;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 16px;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0 4px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 4px 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Fraccions rectes */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.2;
+    }
+
+    .frac .num {
+      border-bottom: 1.5px solid #1a4388;
+      border-radius: 0;
+      padding: 0 5px 1px 5px;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 1px 5px 0 5px;
+      text-align: center;
+    }
+
+    .arrow-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Resultats finals (estil obligatori) */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Esquema SVG */
+    .diagram-wrapper {
+      margin: 12px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Estils d'impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+        display: block;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewport {
+        padding: 0;
+        display: block;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+
+      .enunciat {
+        background-color: #f4f4f4 !important;
+        border: none !important;
+        border-left: 3px solid #2b2b2b !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .result-box {
+        background-color: #fff5f5 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de controls (no-print) -->
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)">Zoom -</button>
+      <span class="zoom-level" id="zoom-display">100%</span>
+      <button onclick="changeZoom(0.1)">Zoom +</button>
+      <button onclick="fitWidth()">Ajustar amplada</button>
+      <button onclick="fitHeight()">Ajustar alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desar PDF</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="page-a4" id="page">
+
+      <div class="header-box">
+        <h1>Exercici 14 — Entalpia de combustió de la hidrazina</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 14 (2 punts)</strong> La hidrazina (N<sub>2</sub>H<sub>4</sub>) és un combustible per a coets que en reaccionar espontàniament amb oxigen genera vapor d’aigua i nitrogen gasós. Calcula:</p>
+        <p>a) L’entalpia de combustió d’aquest procés.</p>
+        <p>b) La calor alliberada a pressió constant, si en la combustió anterior s’utilitzen 640 grams d’hidrazina.</p>
+        <p>Dades d’energies d’enllaç (kJ/mol): N&ndash;H = 390; N&ndash;N = 159; N=N = 418; N<span class="sym">&equiv;</span>N = 946; O&ndash;H = 460; O&ndash;O = 143; O=O = 494.</p>
+      </div>
+
+      <div class="data-box">
+        <div class="data-box-title">Dades d’energies d’enllaç i masses atòmiques:</div>
+        <div class="data-grid">
+          <div><span><em>E</em>(N&ndash;H) = 390 kJ/mol</span></div>
+          <div><span><em>E</em>(O&ndash;H) = 460 kJ/mol</span></div>
+          <div><span><em>E</em>(N&ndash;N) = 159 kJ/mol</span></div>
+          <div><span><em>E</em>(O=O) = 494 kJ/mol</span></div>
+          <div><span><em>E</em>(N<span class="sym">&equiv;</span>N) = 946 kJ/mol</span></div>
+          <div><span><em>m</em>(N<sub>2</sub>H<sub>4</sub>) = 640 g</span></div>
+          <div><span><em>M</em>(N) = 14,0 g/mol ; <em>M</em>(H) = 1,0 g/mol</span></div>
+          <div><span>(Dades no necessàries: N=N, O&ndash;O)</span></div>
+        </div>
+      </div>
+
+      <!-- APARTAT A -->
+      <div class="section-title">a) Entalpia de combustió de la hidrazina (<span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup>)</div>
+      <div class="step-note">Primer escrivim i ajustem l’equació química de la combustió de la hidrazina:</div>
+      <div class="math-line">
+        <span>N<sub>2</sub>H<sub>4</sub>(g) + O<sub>2</sub>(g) <span class="sym arrow-red">&rarr;</span> N<sub>2</sub>(g) + 2 H<sub>2</sub>O(g)</span>
+      </div>
+
+      <div class="step-note">Identifiquem les estructures de Lewis per comptar els enllaços trencats (reactius) i formats (productes):</div>
+
+      <!-- Diagrama estructural SVG -->
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 510 105" width="470" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Kalam', cursive; font-size: 13px;">
+          <!-- N2H4 -->
+          <text x="16" y="26" fill="#1a4388">H</text>
+          <text x="16" y="84" fill="#1a4388">H</text>
+          <line x1="28" y1="28" x2="46" y2="44" stroke="#1a4388" stroke-width="1.8" />
+          <line x1="28" y1="72" x2="46" y2="56" stroke="#1a4388" stroke-width="1.8" />
+          <text x="47" y="55" fill="#1a4388">N</text>
+          <line x1="60" y1="50" x2="86" y2="50" stroke="#1a4388" stroke-width="2" />
+          <text x="89" y="55" fill="#1a4388">N</text>
+          <line x1="102" y1="44" x2="120" y2="28" stroke="#1a4388" stroke-width="1.8" />
+          <line x1="102" y1="56" x2="120" y2="72" stroke="#1a4388" stroke-width="1.8" />
+          <text x="122" y="26" fill="#1a4388">H</text>
+          <text x="122" y="84" fill="#1a4388">H</text>
+
+          <!-- Símbol + -->
+          <text x="148" y="55" fill="#1a4388" font-size="18">+</text>
+
+          <!-- O2 -->
+          <text x="174" y="55" fill="#1a4388">O</text>
+          <line x1="188" y1="48" x2="212" y2="48" stroke="#1a4388" stroke-width="2" />
+          <line x1="188" y1="53" x2="212" y2="53" stroke="#1a4388" stroke-width="2" />
+          <text x="215" y="55" fill="#1a4388">O</text>
+
+          <!-- Fletxa vermella -->
+          <line x1="242" y1="50" x2="282" y2="50" stroke="#c92a2a" stroke-width="2.2" />
+          <polygon points="277,45 289,50 277,55" fill="#c92a2a" />
+
+          <!-- N2 -->
+          <text x="305" y="55" fill="#1a4388">N</text>
+          <line x1="319" y1="45" x2="345" y2="45" stroke="#c92a2a" stroke-width="1.8" />
+          <line x1="319" y1="50" x2="345" y2="50" stroke="#c92a2a" stroke-width="1.8" />
+          <line x1="319" y1="55" x2="345" y2="55" stroke="#c92a2a" stroke-width="1.8" />
+          <text x="348" y="55" fill="#1a4388">N</text>
+
+          <!-- Símbol + -->
+          <text x="372" y="55" fill="#1a4388" font-size="18">+</text>
+          <text x="394" y="55" fill="#1a4388" font-size="14" font-weight="bold">2</text>
+
+          <!-- H2O -->
+          <text x="415" y="75" fill="#1a4388">H</text>
+          <line x1="427" y1="64" x2="443" y2="48" stroke="#c92a2a" stroke-width="2" />
+          <text x="445" y="47" fill="#1a4388">O</text>
+          <line x1="458" y1="48" x2="474" y2="64" stroke="#c92a2a" stroke-width="2" />
+          <text x="476" y="75" fill="#1a4388">H</text>
+        </svg>
+      </div>
+
+      <div class="step-note">Apliquem la fórmula del balanç energètic d’enllaços:</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&sum;</span> <em>E</em>(enllaços trencats) <span class="sym">&minus;</span> <span class="sym">&sum;</span> <em>E</em>(enllaços formats)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup> = [4 <span class="sym">&middot;</span> <em>E</em>(N&ndash;H) + <em>E</em>(N&ndash;N) + <em>E</em>(O=O)] <span class="sym">&minus;</span> [<em>E</em>(N<span class="sym">&equiv;</span>N) + 4 <span class="sym">&middot;</span> <em>E</em>(O&ndash;H)]</span>
+      </div>
+      <div class="step-note">Substituïm els valors numèrics (en kJ/mol):</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup> = [4 <span class="sym">&middot;</span> 390 + 159 + 494] <span class="sym">&minus;</span> [946 + 4 <span class="sym">&middot;</span> 460]</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup> = [1560 + 159 + 494] <span class="sym">&minus;</span> [946 + 1840] = 2213 <span class="sym">&minus;</span> 2786 = <span class="sym">&minus;</span>573 kJ/mol</span>
+      </div>
+      <div class="step-note">El signe negatiu confirma que la reacció és fortament exotèrmica (desprèn calor).</div>
+      <div class="result-wrapper">
+        <div class="result-box"><span><span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&minus;</span>573 kJ/mol</span></div>
+      </div>
+
+      <!-- APARTAT B -->
+      <div class="section-title">b) Calor alliberada en cremar 640 g d’hidrazina</div>
+      <div class="step-note">Calculem la massa molar de la hidrazina (N<sub>2</sub>H<sub>4</sub>):</div>
+      <div class="math-line">
+        <span><em>M</em>(N<sub>2</sub>H<sub>4</sub>) = 2 <span class="sym">&middot;</span> 14,0 + 4 <span class="sym">&middot;</span> 1,0 = 28,0 + 4,0 = 32,0 g/mol</span>
+      </div>
+      <div class="step-note">Trobem el nombre de mols continguts en 640 g d’hidrazina:</div>
+      <div class="math-line">
+        <span><em>n</em> = </span>
+        <div class="frac">
+          <div class="num"><em>m</em></div>
+          <div class="den"><em>M</em></div>
+        </div>
+        <span> = </span>
+        <div class="frac">
+          <div class="num">640 g</div>
+          <div class="den">32,0 g/mol</div>
+        </div>
+        <span> = 20,0 mol de N<sub>2</sub>H<sub>4</sub></span>
+      </div>
+      <div class="step-note">A pressió constant, la calor intercanviada coincideix amb la variació d’entalpia (<em>Q</em><sub>p</sub> = <em>n</em> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup>):</div>
+      <div class="math-line">
+        <span><em>Q</em><sub>p</sub> = 20,0 mol <span class="sym">&middot;</span> (<span class="sym">&minus;</span>573 kJ/mol) = <span class="sym">&minus;</span>11 460 kJ = <span class="sym">&minus;</span>1,15 <span class="sym">&middot;</span> 10<sup>4</sup> kJ</span>
+      </div>
+      <div class="step-note">Expressem el resultat final amb tres xifres significatives indicant la calor alliberada:</div>
+
+      <div class="result-wrapper">
+        <div class="result-box"><span>Es desprenen 1,15 <span class="sym">&middot;</span> 10<sup>4</sup> kJ</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1.0;
+    const pageEl = document.getElementById('page');
+    const bodyEl = document.body;
+    const zoomDisplay = document.getElementById('zoom-display');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        pageEl.classList.add('grid-paper');
+        bodyEl.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        pageEl.classList.remove('grid-paper');
+        bodyEl.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom() {
+      pageEl.style.transform = `scale(${currentZoom})`;
+      zoomDisplay.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      applyZoom();
+    }
+
+    function fitWidth() {
+      const availableWidth = window.innerWidth - 60;
+      const pageWidth = pageEl.offsetWidth;
+      if (pageWidth > 0) {
+        currentZoom = Math.min(1.8, Math.max(0.4, availableWidth / pageWidth));
+        applyZoom();
+      }
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight || 50;
+      const availableHeight = window.innerHeight - toolbarHeight - 50;
+      const pageHeight = pageEl.offsetHeight;
+      if (pageHeight > 0) {
+        currentZoom = Math.min(1.8, Math.max(0.4, availableHeight / pageHeight));
+        applyZoom();
+      }
+    }
+  </script>
+</body>
+</html>

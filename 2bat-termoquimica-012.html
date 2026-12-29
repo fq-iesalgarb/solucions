@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercici 12 — Energia d’activació i perfil entàlpic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #d9d9d9;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (no s'imprimeix) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background-color: #2b2b2b;
+      color: #ffffff;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      border-right: 1px solid #555;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+    }
+
+    .toolbar button {
+      background-color: #404040;
+      color: #ffffff;
+      border: 1px solid #666;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .toolbar button:hover {
+      background-color: #555;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      border-color: #87beeb;
+      font-weight: bold;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      border-color: #e03131;
+      font-weight: bold;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-level {
+      min-width: 42px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    /* Contenidor per centrar i escalar el full */
+    .viewport {
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      padding: 20mm;
+      background-color: #ffffff;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+      transform-origin: top center;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Quadrícula suau blau cel de 5 mm (només quan s'activa) */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Compatibilitat de símbols grecs i matemàtics amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs estrictes */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup {
+      top: -0.45em;
+    }
+    sub {
+      bottom: -0.25em;
+    }
+
+    /* Encapçalament principal */
+    .header-box {
+      margin-bottom: 14px;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      margin: 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.3;
+    }
+
+    /* Caixa d'enunciat (estil obligatori) */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-box-title {
+      font-weight: 700;
+      color: #1a4388;
+      margin-bottom: 6px;
+      text-decoration: underline;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 16px;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0 4px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 4px 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .arrow-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Resultats finals (estil obligatori) */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Esquema SVG */
+    .diagram-wrapper {
+      margin: 14px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Estils d'impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+        display: block;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewport {
+        padding: 0;
+        display: block;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+
+      .enunciat {
+        background-color: #f4f4f4 !important;
+        border: none !important;
+        border-left: 3px solid #2b2b2b !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .result-box {
+        background-color: #fff5f5 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de controls (no-print) -->
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)">Zoom -</button>
+      <span class="zoom-level" id="zoom-display">100%</span>
+      <button onclick="changeZoom(0.1)">Zoom +</button>
+      <button onclick="fitWidth()">Ajustar amplada</button>
+      <button onclick="fitHeight()">Ajustar alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desar PDF</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="page-a4" id="page">
+
+      <div class="header-box">
+        <h1>Exercici 12 — Energia d’activació i perfil entàlpic</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 12 (1 punt)</strong> L’energia d’activació per a la reacció directa: A + B <span class="sym">&rarr;</span> C + D és 32 kJ, i per a la seva inversa, 58 kJ. Com serà la reacció directa: exotèrmica o endotèrmica? Suposant que l’energia dels productes és de 30 kJ, quina serà la dels reactius?</p>
+      </div>
+
+      <div class="data-box">
+        <div class="data-box-title">Dades de l’enunciat:</div>
+        <div class="data-grid">
+          <div><span>Reacció directa: A + B <span class="sym arrow-red">&rarr;</span> C + D</span></div>
+          <div><span><em>E</em><sub>a, dir</sub> = 32 kJ</span></div>
+          <div><span><em>E</em><sub>productes</sub> = 30 kJ</span></div>
+          <div><span><em>E</em><sub>a, inv</sub> = 58 kJ</span></div>
+        </div>
+      </div>
+
+      <div class="section-title">1. Tipus de reacció (exotèrmica o endotèrmica)</div>
+      <div class="step-note">La variació d’entalpia (<span class="sym">&Delta;</span><em>H</em>) de la reacció directa és igual a la diferència entre l’energia d’activació de la reacció directa i la de la reacció inversa:</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em> = <em>E</em><sub>a, dir</sub> <span class="sym">&minus;</span> <em>E</em><sub>a, inv</sub></span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em> = 32 kJ <span class="sym">&minus;</span> 58 kJ = <span class="sym">&minus;</span>26 kJ</span>
+      </div>
+      <div class="step-note">Com que <span class="sym">&Delta;</span><em>H</em> &lt; 0 (l’energia d’activació directa és menor que la inversa), el sistema allibera energia cap a l’entorn.</div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>La reacció directa és exotèrmica (<span class="sym">&Delta;</span><em>H</em> = <span class="sym">&minus;</span>26,0 kJ)</span></div>
+      </div>
+
+      <div class="section-title">2. Càlcul de l’energia dels reactius</div>
+      <div class="step-note">La variació d’entalpia també correspon a la diferència entre l’energia dels productes i la dels reactius:</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em> = <em>E</em><sub>productes</sub> <span class="sym">&minus;</span> <em>E</em><sub>reactius</sub></span>
+      </div>
+      <div class="step-note">Aïllem l’energia dels reactius (<em>E</em><sub>reactius</sub>) i substituïm els valors coneguts:</div>
+      <div class="math-line">
+        <span><em>E</em><sub>reactius</sub> = <em>E</em><sub>productes</sub> <span class="sym">&minus;</span> <span class="sym">&Delta;</span><em>H</em></span>
+      </div>
+      <div class="math-line">
+        <span><em>E</em><sub>reactius</sub> = 30 kJ <span class="sym">&minus;</span> (<span class="sym">&minus;</span>26 kJ) = 30 kJ + 26 kJ = 56,0 kJ</span>
+      </div>
+      <div class="step-note">Comprovació amb el complex activat (<em>E</em><sub>ca</sub>): 30 kJ + 58 kJ = 88,0 kJ; i 88,0 kJ <span class="sym">&minus;</span> 32 kJ = 56,0 kJ.</div>
+      <div class="result-wrapper">
+        <div class="result-box"><span><em>E</em><sub>reactius</sub> = 56,0 kJ</span></div>
+      </div>
+
+      <div class="section-title">3. Diagrama d’energia de la reacció</div>
+      <div class="step-note">Representació gràfica de l’energia en funció de la coordenada de reacció:</div>
+
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 500 220" width="460" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Kalam', cursive;">
+          <!-- Eixos -->
+          <line x1="60" y1="190" x2="60" y2="20" stroke="#1a4388" stroke-width="2" />
+          <polygon points="55,26 60,14 65,26" fill="#1a4388" />
+          <text x="16" y="26" fill="#1a4388" font-size="13" font-weight="bold">E (kJ)</text>
+
+          <line x1="60" y1="190" x2="465" y2="190" stroke="#1a4388" stroke-width="2" />
+          <polygon points="459,185 471,190 459,195" fill="#1a4388" />
+          <text x="335" y="210" fill="#1a4388" font-size="12.5">Coordenada de reacció</text>
+
+          <!-- Marquees eix Y -->
+          <line x1="54" y1="42" x2="260" y2="42" stroke="#1a4388" stroke-width="1" stroke-dasharray="4,4" />
+          <text x="26" y="46" fill="#1a4388" font-size="11.5">88</text>
+
+          <line x1="54" y1="98" x2="100" y2="98" stroke="#1a4388" stroke-width="1" stroke-dasharray="4,4" />
+          <text x="26" y="102" fill="#1a4388" font-size="11.5">56</text>
+
+          <line x1="54" y1="142" x2="345" y2="142" stroke="#1a4388" stroke-width="1" stroke-dasharray="4,4" />
+          <text x="26" y="146" fill="#1a4388" font-size="11.5">30</text>
+
+          <!-- Corba de reacció -->
+          <path d="M 85 98 L 155 98 C 195 98, 215 42, 260 42 C 305 42, 315 142, 355 142 L 430 142" fill="none" stroke="#1a4388" stroke-width="2.5" />
+
+          <!-- Etiquetes reactius i productes -->
+          <text x="95" y="90" fill="#1a4388" font-size="12.5" font-weight="bold">A + B</text>
+          <text x="372" y="134" fill="#1a4388" font-size="12.5" font-weight="bold">C + D</text>
+
+          <!-- Fletxa Ea directa -->
+          <line x1="210" y1="96" x2="210" y2="46" stroke="#1a4388" stroke-width="1.8" />
+          <polygon points="206,52 210,43 214,52" fill="#1a4388" />
+          <text x="148" y="72" fill="#1a4388" font-size="11">Eₐ,dir = 32 kJ</text>
+
+          <!-- Fletxa Ea inversa -->
+          <line x1="295" y1="140" x2="295" y2="46" stroke="#1a4388" stroke-width="1.8" />
+          <polygon points="291,52 295,43 299,52" fill="#1a4388" />
+          <text x="303" y="88" fill="#1a4388" font-size="11">Eₐ,inv = 58 kJ</text>
+
+          <!-- Fletxa Delta H (vermella) -->
+          <line x1="165" y1="100" x2="165" y2="138" stroke="#c92a2a" stroke-width="2" />
+          <polygon points="161,132 165,141 169,132" fill="#c92a2a" />
+          <text x="172" y="124" fill="#c92a2a" font-size="11.5" font-weight="bold">ΔH = −26 kJ</text>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1.0;
+    const pageEl = document.getElementById('page');
+    const bodyEl = document.body;
+    const zoomDisplay = document.getElementById('zoom-display');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        pageEl.classList.add('grid-paper');
+        bodyEl.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        pageEl.classList.remove('grid-paper');
+        bodyEl.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom() {
+      pageEl.style.transform = `scale(${currentZoom})`;
+      zoomDisplay.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      applyZoom();
+    }
+
+    function fitWidth() {
+      const availableWidth = window.innerWidth - 60;
+      const pageWidth = pageEl.offsetWidth;
+      if (pageWidth > 0) {
+        currentZoom = Math.min(1.8, Math.max(0.4, availableWidth / pageWidth));
+        applyZoom();
+      }
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight || 50;
+      const availableHeight = window.innerHeight - toolbarHeight - 50;
+      const pageHeight = pageEl.offsetHeight;
+      if (pageHeight > 0) {
+        currentZoom = Math.min(1.8, Math.max(0.4, availableHeight / pageHeight));
+        applyZoom();
+      }
+    }
+  </script>
+</body>
+</html>

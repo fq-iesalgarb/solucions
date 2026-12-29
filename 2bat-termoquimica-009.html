@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercici 9 — Entalpia de formació de l’etilè</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #d9d9d9;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (no s'imprimeix) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background-color: #2b2b2b;
+      color: #ffffff;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 8px;
+      border-right: 1px solid #555;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+    }
+
+    .toolbar button {
+      background-color: #404040;
+      color: #ffffff;
+      border: 1px solid #666;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 12.5px;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .toolbar button:hover {
+      background-color: #555;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      border-color: #87beeb;
+      font-weight: bold;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      border-color: #e03131;
+      font-weight: bold;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-level {
+      min-width: 42px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    /* Contenidor per centrar i escalar el full */
+    .viewport {
+      width: 100%;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: auto;
+      padding: 20mm;
+      background-color: #ffffff;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+      transform-origin: top center;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Quadrícula suau blau cel de 5 mm (només quan s'activa) */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Compatibilitat de símbols grecs i matemàtics amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs estrictes */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup {
+      top: -0.45em;
+    }
+    sub {
+      bottom: -0.25em;
+    }
+
+    /* Encapçalament principal */
+    .header-box {
+      margin-bottom: 14px;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      margin: 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.3;
+    }
+
+    /* Caixa d'enunciat (estil obligatori) */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-box-title {
+      font-weight: 700;
+      color: #1a4388;
+      margin-bottom: 6px;
+      text-decoration: underline;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 16px;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0 4px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 4px 14px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Fraccions rectes */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.2;
+    }
+
+    .frac .num {
+      border-bottom: 1.5px solid #1a4388;
+      border-radius: 0;
+      padding: 0 5px 1px 5px;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 1px 5px 0 5px;
+      text-align: center;
+    }
+
+    .arrow-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Resultats finals (estil obligatori) */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Esquema SVG */
+    .diagram-wrapper {
+      margin: 12px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Estils d'impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+        display: block;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewport {
+        padding: 0;
+        display: block;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+
+      .enunciat {
+        background-color: #f4f4f4 !important;
+        border: none !important;
+        border-left: 3px solid #2b2b2b !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .result-box {
+        background-color: #fff5f5 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de controls (no-print) -->
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)">Zoom -</button>
+      <span class="zoom-level" id="zoom-display">100%</span>
+      <button onclick="changeZoom(0.1)">Zoom +</button>
+      <button onclick="fitWidth()">Ajustar amplada</button>
+      <button onclick="fitHeight()">Ajustar alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desar PDF</button>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <div class="page-a4" id="page">
+
+      <div class="header-box">
+        <h1>Exercici 9 — Entalpia de formació de l’etilè</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 9</strong> La substància de partida en la fabricació de polietilè és l’etilè (C<sub>2</sub>H<sub>4</sub>). Calcula l’entalpia de formació estàndard de l’etilè gasós.</p>
+        <p>Dades: Entalpia de formació del diòxid de carboni = <span class="sym">&minus;</span>94,1 kcal/mol; entalpia de formació de l’aigua = <span class="sym">&minus;</span>68,3 kcal/mol; entalpia de combustió de l’etilè = <span class="sym">&minus;</span>337,3 kcal/mol.</p>
+      </div>
+
+      <div class="data-box">
+        <div class="data-box-title">Dades termoquímiques:</div>
+        <div class="data-grid">
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(CO<sub>2</sub>, g) = <span class="sym">&minus;</span>94,1 kcal/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>, g) = <span class="sym">&minus;</span>337,3 kcal/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(H<sub>2</sub>O, l) = <span class="sym">&minus;</span>68,3 kcal/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(O<sub>2</sub>, g) = 0 kcal/mol (estat estàndard)</span></div>
+        </div>
+      </div>
+
+      <div class="section-title">1. Equació química ajustada de la combustió de l’etilè</div>
+      <div class="step-note">En la combustió completa de l’etilè amb oxigen es forma diòxid de carboni i aigua líquida. Ajustem els coeficients estequiomètrics (primer C, després H i finalment O):</div>
+      <div class="math-line">
+        <span>C<sub>2</sub>H<sub>4</sub>(g) + 3 O<sub>2</sub>(g) <span class="sym arrow-red">&rarr;</span> 2 CO<sub>2</sub>(g) + 2 H<sub>2</sub>O(l)</span>
+      </div>
+
+      <div class="section-title">2. Aplicació de la llei de Hess</div>
+      <div class="step-note">Relacionem l’entalpia estàndard de combustió de l’etilè amb les entalpies estàndard de formació dels productes i dels reactius:</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup> = <span class="sym">&sum;</span> <em>n</em><sub>p</sub> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(productes) <span class="sym">&minus;</span> <span class="sym">&sum;</span> <em>n</em><sub>r</sub> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(reactius)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup> = [2 <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(CO<sub>2</sub>) + 2 <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(H<sub>2</sub>O)] <span class="sym">&minus;</span> [1 <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>) + 3 <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(O<sub>2</sub>)]</span>
+      </div>
+      <div class="step-note">Com que <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(O<sub>2</sub>, g) = 0, aïllem la incògnita <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>, g):</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>, g) = [2 <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(CO<sub>2</sub>) + 2 <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(H<sub>2</sub>O)] <span class="sym">&minus;</span> <span class="sym">&Delta;</span><em>H</em><sub>c</sub><sup><span class="sym">&deg;</span></sup></span>
+      </div>
+
+      <div class="section-title">3. Substitució numèrica i resultat</div>
+      <div class="step-note">Substituïm les dades proporcionades a l’enunciat (totes en kcal/mol):</div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>, g) = [2 <span class="sym">&middot;</span> (<span class="sym">&minus;</span>94,1) + 2 <span class="sym">&middot;</span> (<span class="sym">&minus;</span>68,3)] <span class="sym">&minus;</span> (<span class="sym">&minus;</span>337,3)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>, g) = [<span class="sym">&minus;</span>188,2 <span class="sym">&minus;</span> 136,6] + 337,3</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>, g) = <span class="sym">&minus;</span>324,8 + 337,3 = +12,5 kcal/mol</span>
+      </div>
+      <div class="step-note">El signe positiu indica que la reacció de formació de l’etilè a partir dels seus elements (carboni grafit i hidrogen gas) és endotèrmica (absorbeix energia).</div>
+
+      <!-- Esquema entàlpic en SVG -->
+      <div class="diagram-wrapper">
+        <svg viewBox="0 0 460 155" width="420" xmlns="http://www.w3.org/2000/svg" style="font-family: 'Kalam', cursive;">
+          <!-- Eix vertical -->
+          <line x1="50" y1="135" x2="50" y2="18" stroke="#1a4388" stroke-width="2" />
+          <polygon points="45,24 50,12 55,24" fill="#1a4388" />
+          <text x="28" y="25" fill="#1a4388" font-size="14" font-style="italic">H</text>
+
+          <!-- Nivell reactius (etilè + O2) -->
+          <line x1="70" y1="36" x2="215" y2="36" stroke="#1a4388" stroke-width="2.5" />
+          <text x="72" y="28" fill="#1a4388" font-size="12.5">C₂H₄(g) + 3 O₂(g)</text>
+          <text x="225" y="40" fill="#1a4388" font-size="11.5">(+12,5 kcal)</text>
+
+          <!-- Nivell referència (elements) -->
+          <line x1="70" y1="62" x2="215" y2="62" stroke="#1a4388" stroke-width="1.5" stroke-dasharray="4,3" />
+          <text x="72" y="77" fill="#1a4388" font-size="11.5">2 C(s) + 2 H₂(g) + 3 O₂(g)</text>
+          <text x="225" y="66" fill="#1a4388" font-size="11">(0 kcal)</text>
+
+          <!-- Nivell productes -->
+          <line x1="250" y1="122" x2="405" y2="122" stroke="#1a4388" stroke-width="2.5" />
+          <text x="252" y="140" fill="#1a4388" font-size="12.5">2 CO₂(g) + 2 H₂O(l)</text>
+          <text x="152" y="126" fill="#1a4388" font-size="11.5">(−324,8 kcal)</text>
+
+          <!-- Fletxa vermella de formació -->
+          <line x1="120" y1="60" x2="120" y2="41" stroke="#c92a2a" stroke-width="2" />
+          <polygon points="116,45 120,37 124,45" fill="#c92a2a" />
+          <text x="128" y="54" fill="#c92a2a" font-size="11" font-weight="bold">ΔH°f = +12,5</text>
+
+          <!-- Fletxa vermella de combustió -->
+          <line x1="320" y1="40" x2="320" y2="115" stroke="#c92a2a" stroke-width="2.2" stroke-dasharray="4,3" />
+          <polygon points="315,109 320,121 325,109" fill="#c92a2a" />
+          <text x="328" y="84" fill="#c92a2a" font-size="12" font-weight="bold">ΔH°c = −337,3 kcal</text>
+        </svg>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box"><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup><span class="sym">&deg;</span></sup>(C<sub>2</sub>H<sub>4</sub>, g) = +12,5 kcal/mol</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1.0;
+    const pageEl = document.getElementById('page');
+    const bodyEl = document.body;
+    const zoomDisplay = document.getElementById('zoom-display');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        pageEl.classList.add('grid-paper');
+        bodyEl.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        pageEl.classList.remove('grid-paper');
+        bodyEl.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom() {
+      pageEl.style.transform = `scale(${currentZoom})`;
+      zoomDisplay.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      applyZoom();
+    }
+
+    function fitWidth() {
+      const availableWidth = window.innerWidth - 60;
+      const pageWidth = pageEl.offsetWidth;
+      if (pageWidth > 0) {
+        currentZoom = Math.min(1.8, Math.max(0.4, availableWidth / pageWidth));
+        applyZoom();
+      }
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight || 50;
+      const availableHeight = window.innerHeight - toolbarHeight - 50;
+      const pageHeight = pageEl.offsetHeight;
+      if (pageHeight > 0) {
+        currentZoom = Math.min(1.8, Math.max(0.4, availableHeight / pageHeight));
+        applyZoom();
+      }
+    }
+  </script>
+</body>
+</html>
