@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solucionari — Examen Enllaç</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (OBLIGATORI) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-level {
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Contenidor pare del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    /* Paper quadriculat 5mm */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols grecs i matemàtics compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Encapçalament */
+    .header-box {
+      margin-bottom: 14px;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.3;
+    }
+
+    /* Caixa d'enunciat (OBLIGATORI) */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin-bottom: 4px;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 4px 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0 4px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final (OBLIGATORI) */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Contenidor de diagrames SVG */
+    .diagram-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin: 12px 0 16px 0;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .red-highlight {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Estils d'impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+        display: block;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        overflow: visible;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btnWhite" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btnGrid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)">Zoom &minus;</button>
+      <span class="zoom-level" id="zoomLabel">100%</span>
+      <button onclick="changeZoom(0.1)">Zoom +</button>
+    </div>
+    <div class="group">
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desar PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewerWrapper">
+    <div class="page-a4" id="page">
+
+      <div class="header-box">
+        <h1>Examen — Enllaç químic i forces intermoleculars</h1>
+      </div>
+
+      <div class="data-box">
+        <div><strong>Electrons de valència:</strong> <span>P(5), Cl(7), C(4), H(1), Br(7), B(3)</span></div>
+        <div><strong>Teoria TRPECV:</strong> <span>AX<sub>3</sub>E (piramidal) | AX<sub>4</sub> (tetraèdrica)</span></div>
+        <div><strong>Energia reticular:</strong> <span><em>U</em> <span class="sym">&prop;</span> |<em>q</em><sub>+</sub><span class="sym">&middot;</span><em>q</em><sub>&minus;</sub>| / <em>d</em></span></div>
+        <div><strong>Forces intermoleculars:</strong> <span>London &lt; dipol-dipol &lt; ponts d'H</span></div>
+      </div>
+
+      <!-- EXERCICI 1 -->
+      <div class="section-title">Exercici 1 — Geometria, hibridació i polaritat (PCl<sub>3</sub> i CH<sub>3</sub>Br)</div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 1</strong> Considera els següents compostos: PCl<sub>3</sub> i CH<sub>3</sub>Br. Justifica:</p>
+        <p>1. La geometria molecular segons la teoria de repulsió de parells d'electrons de la capa de valència (TRPECV).<br>
+        2. La hibridació de l'àtom central.<br>
+        3. La polaritat de les molècules.<br>
+        4. Fes el dibuix de les molècules.</p>
+      </div>
+
+      <div class="step-note"><strong>Compost A: Triclorur de fòsfor (PCl<sub>3</sub>)</strong></div>
+      <div class="math-line"><span><strong>1. TRPECV:</strong> El fòsfor (P) té 5 e<sup>&minus;</sup> de valència i forma 3 enllaços simples amb el Cl, deixant 1 parell lliure (solitari). Té 4 zones de densitat electrònica (tipus AX<sub>3</sub>E): distribució electrònica tetraèdrica i <strong>geometria molecular piramidal trigonal</strong> (angle &lt; 109,5&deg;, aprox. 100&deg;&ndash;107&deg; per la repulsió del parell lliure).</span></div>
+      <div class="math-line"><span><strong>2. Hibridació:</strong> Per acomodar els 4 parells d'electrons (3 enllaçants + 1 no enllaçant), l'àtom central de fòsfor presenta hibridació <strong>sp<sup>3</sup></strong>.</span></div>
+      <div class="math-line"><span><strong>3. Polaritat:</strong> Els enllaços P&minus;Cl són polars (el Cl és més electronegatiu que el P). Com que la geometria és piramidal trigonal (no simètrica en les tres dimensions), els moments dipolars no s'anul·len (<span class="sym">&mu;</span><sub>total</sub> <span class="sym">&ne;</span> 0). Per tant, el PCl<sub>3</sub> és una molècula <strong>polar</strong>.</span></div>
+
+      <div class="step-note"><strong>Compost B: Bromometà (CH<sub>3</sub>Br)</strong></div>
+      <div class="math-line"><span><strong>1. TRPECV:</strong> El carboni (C) té 4 e<sup>&minus;</sup> de valència i forma 4 enllaços simples (3 C&minus;H i 1 C&minus;Br), sense parells lliures (tipus AX<sub>4</sub>). Tant la distribució electrònica com la <strong>geometria molecular són tetraèdriques</strong> (angles aprox. 109,5&deg;).</span></div>
+      <div class="math-line"><span><strong>2. Hibridació:</strong> Amb 4 enllaços sigma (<span class="sym">&sigma;</span>) al seu voltant, l'àtom central de carboni té hibridació <strong>sp<sup>3</sup></strong>.</span></div>
+      <div class="math-line"><span><strong>3. Polaritat:</strong> Tot i tenir geometria tetraèdrica, els 4 àtoms enllaçats no són idèntics. L'enllaç C&minus;Br és més polar (i amb un moment dipolar diferent) que els enllaços C&minus;H. Els moments dipolars no es compensen (<span class="sym">&mu;</span><sub>total</sub> <span class="sym">&ne;</span> 0), de manera que el CH<sub>3</sub>Br és una molècula <strong>polar</strong>.</span></div>
+
+      <div class="diagram-wrapper">
+        <!-- SVG PCl3 -->
+        <svg width="240" height="170" viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg">
+          <text x="120" y="20" font-family="Kalam, cursive" font-size="14" font-weight="700" fill="#2b2b2b" text-anchor="middle">PCl₃ (piramidal trigonal)</text>
+          <!-- Parell lliure -->
+          <ellipse cx="120" cy="48" rx="18" ry="11" fill="#fff5f5" stroke="#c92a2a" stroke-width="1.5" stroke-dasharray="3,2"/>
+          <circle cx="114" cy="48" r="2.2" fill="#c92a2a"/>
+          <circle cx="126" cy="48" r="2.2" fill="#c92a2a"/>
+          <!-- Àtom central P -->
+          <text x="120" y="79" font-family="Kalam, cursive" font-size="18" font-weight="700" fill="#1a4388" text-anchor="middle">P</text>
+          <!-- Enllaç esquerra -->
+          <line x1="108" y1="84" x2="62" y2="115" stroke="#1a4388" stroke-width="2"/>
+          <text x="48" y="124" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388" text-anchor="middle">Cl</text>
+          <!-- Enllaç centre (davant) -->
+          <polygon points="118,86 122,86 126,125 114,125" fill="#1a4388"/>
+          <text x="120" y="144" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388" text-anchor="middle">Cl</text>
+          <!-- Enllaç dreta -->
+          <line x1="132" y1="84" x2="178" y2="115" stroke="#1a4388" stroke-width="2"/>
+          <text x="192" y="124" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388" text-anchor="middle">Cl</text>
+          <!-- Dipol resultant -->
+          <line x1="210" y1="65" x2="210" y2="120" stroke="#c92a2a" stroke-width="2" marker-end="url(#arrowRed)"/>
+          <line x1="205" y1="74" x2="215" y2="74" stroke="#c92a2a" stroke-width="2"/>
+          <text x="220" y="96" font-family="STIX Two Math, Arial, sans-serif" font-size="12" fill="#c92a2a">&mu;</text>
+          <defs>
+            <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#c92a2a"/>
+            </marker>
+          </defs>
+        </svg>
+
+        <!-- SVG CH3Br -->
+        <svg width="240" height="170" viewBox="0 0 240 170" xmlns="http://www.w3.org/2000/svg">
+          <text x="120" y="20" font-family="Kalam, cursive" font-size="14" font-weight="700" fill="#2b2b2b" text-anchor="middle">CH₃Br (tetraèdrica)</text>
+          <!-- Enllaç superior Br -->
+          <line x1="120" y1="74" x2="120" y2="46" stroke="#c92a2a" stroke-width="2"/>
+          <text x="120" y="41" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#c92a2a" text-anchor="middle">Br</text>
+          <!-- Àtom central C -->
+          <text x="120" y="92" font-family="Kalam, cursive" font-size="18" font-weight="700" fill="#1a4388" text-anchor="middle">C</text>
+          <!-- Enllaç esquerra H -->
+          <line x1="108" y1="92" x2="68" y2="112" stroke="#1a4388" stroke-width="2"/>
+          <text x="58" y="122" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388" text-anchor="middle">H</text>
+          <!-- Enllaç centre (davant) H -->
+          <polygon points="118,98 122,98 125,130 115,130" fill="#1a4388"/>
+          <text x="120" y="148" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388" text-anchor="middle">H</text>
+          <!-- Enllaç dreta (darrere) H -->
+          <line x1="132" y1="92" x2="170" y2="112" stroke="#1a4388" stroke-width="2" stroke-dasharray="4,3"/>
+          <text x="180" y="122" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388" text-anchor="middle">H</text>
+          <!-- Angle -->
+          <text x="148" y="68" font-family="Kalam, cursive" font-size="11" fill="#1a4388">109,5&deg;</text>
+        </svg>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box"><span>PCl<sub>3</sub>: piramidal trigonal, sp<sup>3</sup>, polar &nbsp;|&nbsp; CH<sub>3</sub>Br: tetraèdrica, sp<sup>3</sup>, polar</span></div>
+      </div>
+
+      <!-- EXERCICI 2 -->
+      <div class="section-title">Exercici 2 — Teoria de l'enllaç de valència: l'etè (C<sub>2</sub>H<sub>4</sub>)</div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 2</strong> L'etè (C<sub>2</sub>H<sub>4</sub>) és una molècula utilitzada industrialment per fabricar polímers, com ara el polietilè. Explica, segons la teoria de l'enllaç de valència, com es formen els enllaços entre els dos àtoms de carboni i entre el carboni i l'hidrogen:</p>
+        <p>&bull; Indica quin tipus d'hibridació presenta cada àtom de carboni i justifica la resposta.<br>
+        &bull; Identifica els enllaços <span class="sym">&sigma;</span> i <span class="sym">&pi;</span> presents en la molècula. Quants n'hi ha de cada tipus?<br>
+        &bull; Indica la geometria al voltant de cada carboni i l'angle aproximat dels enllaços.<br>
+        &bull; Indica la polaritat de la molècula.<br>
+        &bull; Fes el dibuix.</p>
+      </div>
+
+      <div class="step-note"><strong>1. Hibridació dels àtoms de carboni:</strong></div>
+      <div class="math-line"><span>Cada àtom de carboni (<em>Z</em> = 6) promociona un electró 2s a un orbital 2p buit (2s<sup>1</sup> 2p<sub>x</sub><sup>1</sup> 2p<sub>y</sub><sup>1</sup> 2p<sub>z</sub><sup>1</sup>) i hibrida l'orbital 2s amb 2 orbitals 2p, formant <strong>3 orbitals híbrids sp<sup>2</sup></strong> en un mateix pla (angles de 120&deg;) i deixant <strong>1 orbital 2p pur</strong> perpendicular al pla.</span></div>
+
+      <div class="step-note"><strong>2. Formació i recompte d'enllaços <span class="sym">&sigma;</span> i <span class="sym">&pi;</span>:</strong></div>
+      <div class="math-line"><span>&bull; <strong>Enllaç C=C:</strong> 1 enllaç <span class="sym">&sigma;</span> (solapament frontal d'un orbital sp<sup>2</sup> de cada C) + 1 enllaç <span class="sym">&pi;</span> (solapament lateral dels dos orbitals 2p purs).</span></div>
+      <div class="math-line"><span>&bull; <strong>Enllaços C&minus;H:</strong> 4 enllaços <span class="sym">&sigma;</span> (solapament frontal d'un orbital sp<sup>2</sup> de cada C amb l'orbital 1s de cada H).</span></div>
+      <div class="math-line"><span>&bull; <strong>Total:</strong> <span class="red-highlight">5 enllaços &sigma; i 1 enllaç &pi;</span>.</span></div>
+
+      <div class="step-note"><strong>3. Geometria, angle i polaritat:</strong></div>
+      <div class="math-line"><span>Al voltant de cada carboni la geometria és <strong>trigonal plana</strong> amb angles d'enllaç aproximats de <strong>120&deg;</strong> (tota la molècula és plana). Per la seva elevada simetria, els petits moments dipolars dels enllaços C&minus;H s'anul·len mútuament (<span class="sym">&mu;</span><sub>total</sub> = 0): l'etè és una molècula <strong>apolar</strong>.</span></div>
+
+      <div class="diagram-wrapper">
+        <svg width="320" height="140" viewBox="0 0 320 140" xmlns="http://www.w3.org/2000/svg">
+          <!-- Enllaç doble C=C -->
+          <line x1="125" y1="66" x2="195" y2="66" stroke="#c92a2a" stroke-width="2.2"/>
+          <line x1="125" y1="74" x2="195" y2="74" stroke="#1a4388" stroke-width="2.2"/>
+          <text x="160" y="59" font-family="STIX Two Math, Arial, sans-serif" font-size="11" fill="#c92a2a" text-anchor="middle">&pi;</text>
+          <text x="160" y="88" font-family="STIX Two Math, Arial, sans-serif" font-size="11" fill="#1a4388" text-anchor="middle">&sigma;</text>
+          <!-- Àtoms C -->
+          <text x="112" y="76" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388" text-anchor="middle">C</text>
+          <text x="208" y="76" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388" text-anchor="middle">C</text>
+          <!-- Enllaços C-H esquerra -->
+          <line x1="100" y1="60" x2="68" y2="30" stroke="#1a4388" stroke-width="2"/>
+          <line x1="100" y1="80" x2="68" y2="110" stroke="#1a4388" stroke-width="2"/>
+          <text x="56" y="26" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388" text-anchor="middle">H</text>
+          <text x="56" y="122" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388" text-anchor="middle">H</text>
+          <!-- Enllaços C-H dreta -->
+          <line x1="220" y1="60" x2="252" y2="30" stroke="#1a4388" stroke-width="2"/>
+          <line x1="220" y1="80" x2="252" y2="110" stroke="#1a4388" stroke-width="2"/>
+          <text x="264" y="26" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388" text-anchor="middle">H</text>
+          <text x="264" y="122" font-family="Kalam, cursive" font-size="16" font-weight="700" fill="#1a4388" text-anchor="middle">H</text>
+          <!-- Angle 120 -->
+          <text x="72" y="74" font-family="Kalam, cursive" font-size="11" fill="#1a4388" text-anchor="middle">120&deg;</text>
+        </svg>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box"><span>Hibridació sp<sup>2</sup> | 5 enllaços &sigma; + 1 &pi; | Trigonal plana (120&deg;) | Apolar</span></div>
+      </div>
+
+      <!-- EXERCICI 3 -->
+      <div class="section-title">Exercici 3 — Punts de fusió i forces de dispersió</div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 3</strong></p>
+        <p>a) Ordena raonadament els següents compostos iònics de menor a major punt de fusió: MgO; NaF; KCl.<br>
+        b) En condicions ambientals, el fluor (F<sub>2</sub>) i el clor (Cl<sub>2</sub>) són gasos, el brom (Br<sub>2</sub>) és un líquid i el iode (I<sub>2</sub>) és un sòlid. Quina afirmació descriu correctament l'origen d'aquesta variació d'estat d'agregació?</p>
+      </div>
+
+      <div class="step-note"><strong>a) Ordenació de menor a major punt de fusió (MgO, NaF, KCl):</strong></div>
+      <div class="math-line"><span>El punt de fusió d'un sòlid iònic depèn directament de la seva energia reticular (<em>U</em>), que és proporcional al producte de les càrregues iòniques (|<em>q</em><sub>+</sub><span class="sym">&middot;</span><em>q</em><sub>&minus;</sub>|) i inversament proporcional a la distància interatòmica (suma dels radis iònics, <em>r</em><sub>+</sub> + <em>r</em><sub>&minus;</sub>).</span></div>
+      <div class="math-line"><span>&bull; <strong>MgO</strong> (Mg<sup>2+</sup>, O<sup>2&minus;</sup>): producte de càrregues |2<span class="sym">&middot;</span>2| = 4 (màxima energia reticular).</span></div>
+      <div class="math-line"><span>&bull; <strong>NaF</strong> (Na<sup>+</sup>, F<sup>&minus;</sup>) i <strong>KCl</strong> (K<sup>+</sup>, Cl<sup>&minus;</sup>): tots dos tenen producte de càrregues |1<span class="sym">&middot;</span>1| = 1. Com que els ions del NaF són més petits que els del KCl, la distància internuclear és menor en el NaF i la seva energia reticular és major.</span></div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>Ordre creixent de punt de fusió: KCl &lt; NaF &lt; MgO</span></div>
+      </div>
+
+      <div class="step-note"><strong>b) Variació d'estat d'agregació dels halògens (F<sub>2</sub>, Cl<sub>2</sub>, Br<sub>2</sub>, I<sub>2</sub>):</strong></div>
+      <div class="math-line"><span>Totes quatre són molècules <strong>apolars</strong> unides únicament per <strong>forces de dispersió de London</strong> (dipol instantani &ndash; dipol induït). En baixar en el grup 17, augmenta el nombre d'electrons i la massa molar; el núvol electrònic es fa més gran i més <strong>polaritzable</strong>, de manera que les forces de London són cada cop més intenses i cal més energia tèrmica per separar les molècules.</span></div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>L'augment de mida i electrons incrementa la polaritzabilitat i les forces de London.</span></div>
+      </div>
+
+      <!-- EXERCICI 4 -->
+      <div class="section-title">Exercici 4 — Comparació estructural: BCl<sub>3</sub> vs PCl<sub>3</sub></div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 4</strong> El triclorur de bor (BCl<sub>3</sub>) té un punt d'ebullició de 12,6 &deg;C, mentre que el triclorur de fòsfor (PCl<sub>3</sub>) bull a 76,1 &deg;C. Tot i tenir masses molars similars, quina diferència estructural justifica que el PCl<sub>3</sub> tingui un punt d'ebullició més alt?</p>
+      </div>
+
+      <div class="step-note">Comparem la geometria molecular (TRPECV) i la polaritat de les dues molècules:</div>
+      <div class="math-line"><span>&bull; <strong>BCl<sub>3</sub>:</strong> El bor (3 e<sup>&minus;</sup> de valència) forma 3 enllaços simples sense parells lliures (AX<sub>3</sub>). Geometria <strong>trigonal plana</strong> simètrica (120&deg;). Els moments dipolars dels enllaços B&minus;Cl s'anul·len <span class="sym">&rArr;</span> molècula <strong>apolar</strong>. Només presenta forces febles de <strong>London</strong>.</span></div>
+      <div class="math-line"><span>&bull; <strong>PCl<sub>3</sub>:</strong> El fòsfor (5 e<sup>&minus;</sup> de valència) forma 3 enllaços simples i conserva <strong>1 parell d'electrons lliure</strong> (AX<sub>3</sub>E). Geometria <strong>piramidal trigonal</strong> no simètrica. Els moments dipolars no s'anul·len <span class="sym">&rArr;</span> molècula <strong>polar</strong>. Presenta forces de <strong>dipol-dipol</strong> (més intenses que les de London soles).</span></div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>El parell lliure del P fa el PCl<sub>3</sub> piramidal i polar (forces dipol-dipol).</span></div>
+      </div>
+
+      <!-- EXERCICI 5 -->
+      <div class="section-title">Exercici 5 — Punts d'ebullició i sèrie homòloga dels alcans</div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 5</strong></p>
+        <p>a) Quin és l'ordre creixent correcte dels punts d'ebullició normals de les substàncies següents: argó (Ar), clorur d'hidrogen (HCl), amoníac (NH<sub>3</sub>) i clorur de sodi (NaCl)?<br>
+        b) El gràfic adjunt mostra les temperatures d'ebullició dels set primers hidrocarburs que formen la sèrie homòloga dels alcans (metà, età, propà, butà, pentà, hexà, heptà). Els quatre primers són gasos a temperatura ambient, i el pentà, l'hexà i l'heptà són líquids en les mateixes condicions. Raona per què augmenta el punt d'ebullició al llarg de la sèrie homòloga.</p>
+      </div>
+
+      <div class="step-note"><strong>a) Classificació segons el tipus d'enllaç i forces intermoleculars:</strong></div>
+      <div class="math-line"><span>&bull; <strong>Ar:</strong> gas noble (àtoms apolars) <span class="sym">&rArr;</span> només forces febles de <strong>London</strong>.</span></div>
+      <div class="math-line"><span>&bull; <strong>HCl:</strong> molècula polar <span class="sym">&rArr;</span> forces <strong>dipol-dipol</strong> (i London).</span></div>
+      <div class="math-line"><span>&bull; <strong>NH<sub>3</sub>:</strong> molècula molt polar amb H unit a N <span class="sym">&rArr;</span> <strong>enllaços per pont d'hidrogen</strong> (molt forts).</span></div>
+      <div class="math-line"><span>&bull; <strong>NaCl:</strong> cristall iònic <span class="sym">&rArr;</span> <strong>atracció electrostàtica</strong> molt intensa entre ions Na<sup>+</sup> i Cl<sup>&minus;</sup> (punt d'ebullició molt elevat).</span></div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>Ordre creixent: Ar &lt; HCl &lt; NH<sub>3</sub> &lt; NaCl</span></div>
+      </div>
+
+      <div class="step-note"><strong>b) Augment del punt d'ebullició al llarg de la sèrie homòloga dels alcans:</strong></div>
+      <div class="math-line"><span>Els alcans són molècules <strong>apolars</strong> (els enllaços C&minus;C i C&minus;H tenen una diferència d'electronegativitat mínima). Per tant, només interactuen mitjançant <strong>forces de dispersió de London</strong>.</span></div>
+      <div class="math-line"><span>En avançar en la sèrie (de metà a heptà), augmenta la longitud de la cadena carbonada, la <strong>massa molar</strong> i la <strong>superfície de contacte</strong> entre molècules. Això incrementa la polaritzabilitat del núvol electrònic i fa que les forces de London siguin progressivament més intenses, requerint més energia per passar a fase gasosa.</span></div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>Més massa i longitud de cadena &rArr; forces de London més intenses &rArr; major T<sub>eb</sub>.</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomLabel = document.getElementById('zoomLabel');
+    const btnWhite = document.getElementById('btnWhite');
+    const btnGrid = document.getElementById('btnGrid');
+
+    function updateZoom() {
+      page.style.transform = `scale(${currentZoom})`;
+      zoomLabel.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      updateZoom();
+    }
+
+    function fitWidth() {
+      const availableWidth = window.innerWidth - 40;
+      const pageWidth = page.offsetWidth;
+      currentZoom = Math.min(2.0, Math.max(0.4, availableWidth / pageWidth));
+      updateZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availableHeight = window.innerHeight - toolbarHeight - 60;
+      const pageHeight = page.offsetHeight;
+      currentZoom = Math.min(2.0, Math.max(0.4, availableHeight / pageHeight));
+      updateZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+  </script>
+</body>
+</html>
