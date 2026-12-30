@@ -1,0 +1,499 @@
+<!-- Fitxer: 2bat-taulaperiodica-026.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-taulaperiodica-026.html — Exercici 26: Radi iònic, espècies isoelectròniques, càrrega nuclear efectiva i geometria (SCl₂)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Diagrames SVG */
+    .diagram-wrapper {
+      margin: 12px 0 14px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 26 — Radi iònic, espècies isoelectròniques, càrrega nuclear efectiva i geometria (SCl<sub>2</sub>)</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 26 (2 punts)</strong> Justifica si les afirmacions següents són vertaderes o falses:</p>
+        <p>a) El radi iònic de l'ió S<sup>2<span class="sym">&minus;</span></sup> és menor que el radi atòmic de l'oxigen (O).</p>
+        <p>b) L'ió Cl<sup><span class="sym">&minus;</span></sup> i l'àtom d'argó (Ar) són espècies isoelectròniques.</p>
+        <p>c) La càrrega nuclear efectiva que experimenten els electrons de valència és major en l'ió S<sup>2<span class="sym">&minus;</span></sup> que en l'ió Cl<sup><span class="sym">&minus;</span></sup>.</p>
+        <p>d) La molècula SCl<sub>2</sub> és lineal i, per tant, apolar.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>Oxigen (O):</strong> <em>Z</em> = 8 (1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>4</sup>) &mdash; 2 capes</span></div>
+        <div><span><strong>Sofre (S):</strong> <em>Z</em> = 16 ([Ne] 3s<sup>2</sup> 3p<sup>4</sup>) &mdash; 3 capes</span></div>
+        <div><span><strong>Clor (Cl):</strong> <em>Z</em> = 17 ([Ne] 3s<sup>2</sup> 3p<sup>5</sup>) &mdash; 3 capes</span></div>
+        <div><span><strong>Argó (Ar):</strong> <em>Z</em> = 18 ([Ne] 3s<sup>2</sup> 3p<sup>6</sup>) &mdash; 3 capes</span></div>
+      </div>
+
+      <!-- Apartat a -->
+      <div class="section-title">a) El radi iònic de l'ió S<sup>2<span class="sym">&minus;</span></sup> és menor que el radi atòmic de l'oxigen (O)</div>
+
+      <div class="step-note">Comparem el nombre de capes electròniques i la càrrega de totes dues espècies:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>O (8 p<sup>+</sup>, 8 e<sup><span class="sym">&minus;</span></sup>):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>4</sup> &nbsp;<span class="sym">&rarr;</span> <strong>2 capes</strong> electròniques (període 2).</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>S<sup>2<span class="sym">&minus;</span></sup> (16 p<sup>+</sup>, 18 e<sup><span class="sym">&minus;</span></sup>):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup> &nbsp;<span class="sym">&rarr;</span> <strong>3 capes</strong> electròniques (període 3).</span>
+      </div>
+
+      <div class="step-note">L'anió sulfur (<strong>S<sup>2<span class="sym">&minus;</span></sup></strong>) no només té <strong>una capa electrònica sencera més</strong> que l'oxigen (<em>n</em> = 3 enfront de <em>n</em> = 2), sinó que a més té un excés de 2 electrons respecte als protons del nucli, fet que augmenta la repulsió interelectrònica i expandeix encara més el núvol electrònic. Per tant, el radi de S<sup>2<span class="sym">&minus;</span></sup> és clarament <strong>més gran</strong> que el de l'O: <strong><em>r</em>(S<sup>2<span class="sym">&minus;</span></sup>) &gt; <em>r</em>(O)</strong>.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">FALSA (<em>r</em>(S<sup>2<span class="sym">&minus;</span></sup>) &gt; <em>r</em>(O)).</div>
+      </div>
+
+      <!-- Apartat b -->
+      <div class="section-title">b) L'ió Cl<sup><span class="sym">&minus;</span></sup> i l'àtom d'argó (Ar) són espècies isoelectròniques</div>
+
+      <div class="step-note">Calculem el nombre d'electrons i escrivim la configuració electrònica de totes dues espècies:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Cl<sup><span class="sym">&minus;</span></sup></strong> (<em>Z</em> = 17): 17 + 1 = <span class="highlight-red"><strong>18 e<sup><span class="sym">&minus;</span></sup></strong></span> &nbsp;<span class="sym">&rarr;</span> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup></span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Ar</strong> (<em>Z</em> = 18): <span class="highlight-red"><strong>18 e<sup><span class="sym">&minus;</span></sup></strong></span> &nbsp;<span class="sym">&rarr;</span> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup></span>
+      </div>
+
+      <div class="step-note">Dues espècies són <strong>isoelectròniques</strong> quan posseeixen exactament el mateix nombre d'electrons i la mateixa configuració electrònica. Com que tant l'anió Cl<sup><span class="sym">&minus;</span></sup> com l'àtom neutre d'Ar tenen 18 electrons amb la configuració 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup>, són espècies isoelectròniques.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">VERTADERA (totes dues tenen 18 electrons: 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup>).</div>
+      </div>
+
+      <!-- Apartat c -->
+      <div class="section-title">c) La càrrega nuclear efectiva és major en S<sup>2<span class="sym">&minus;</span></sup> que en Cl<sup><span class="sym">&minus;</span></sup></div>
+
+      <div class="step-note">Els ions <strong>S<sup>2<span class="sym">&minus;</span></sup></strong> i <strong>Cl<sup><span class="sym">&minus;</span></sup></strong> són espècies isoelectròniques: tots dos tenen <strong>18 electrons</strong> distribuïts de la mateixa manera ([Ar]). Per tant, l'apantallament (&sigma;) que exerceixen els electrons sobre la capa de valència és pràcticament idèntic en tots dos casos.</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>S<sup>2<span class="sym">&minus;</span></sup> (16 p<sup>+</sup>, 18 e<sup><span class="sym">&minus;</span></sup>):</strong> càrrega nuclear <strong><em>Z</em> = 16</strong></span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Cl<sup><span class="sym">&minus;</span></sup> (17 p<sup>+</sup>, 18 e<sup><span class="sym">&minus;</span></sup>):</strong> càrrega nuclear <strong><em>Z</em> = 17</strong></span>
+      </div>
+
+      <div class="step-note">Com que la càrrega nuclear efectiva és <strong><em>Z</em>* = <em>Z</em> <span class="sym">&minus;</span> <span class="sym">&sigma;</span></strong>, l'ió <strong>Cl<sup><span class="sym">&minus;</span></sup></strong> té un protó més al nucli (<em>Z</em> = 17 enfront de 16) i, per tant, els seus electrons de valència experimenten una càrrega nuclear efectiva <strong>més elevada</strong> que en l'ió S<sup>2<span class="sym">&minus;</span></sup>: <strong><em>Z</em>*(Cl<sup><span class="sym">&minus;</span></sup>) &gt; <em>Z</em>*(S<sup>2<span class="sym">&minus;</span></sup>)</strong>.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">FALSA (<em>Z</em>*(S<sup>2<span class="sym">&minus;</span></sup>) &lt; <em>Z</em>*(Cl<sup><span class="sym">&minus;</span></sup>)).</div>
+      </div>
+
+      <!-- Apartat d -->
+      <div class="section-title">d) La molècula SCl<sub>2</sub> és lineal i, per tant, apolar</div>
+
+      <div class="step-note">Comptem els electrons de valència totals de la molècula SCl<sub>2</sub> per determinar la seva estructura de Lewis i geometria segons la <strong>TRPECV</strong>:</div>
+
+      <div class="math-line">
+        <span><em>e</em><sup><span class="sym">&minus;</span></sup> totals = 6 (S) + 2 &middot; 7 (Cl) = <strong>20 electrons</strong> (10 parells d'electrons).</span>
+      </div>
+
+      <div class="step-note">L'àtom central de sofre (S) forma 2 enllaços covalents simples amb els dos àtoms de clor (4 e<sup><span class="sym">&minus;</span></sup> enllaçants) i conserva <strong>2 parells solitaris (no enllaçants)</strong> sobre si mateix (notació <strong>AX<sub>2</sub>E<sub>2</sub></strong>). Per minimitzar les repulsions, els 4 parells electrònics s'ordenen de forma tetraèdrica, de manera que la <strong>geometria molecular és angular</strong> (i no lineal), amb un angle Cl&ndash;S&ndash;Cl inferior a 109,5&deg;.</div>
+
+      <!-- Diagrama SVG -->
+      <div class="diagram-wrapper">
+        <svg width="320" height="145" viewBox="0 0 320 145" xmlns="http://www.w3.org/2000/svg">
+          <text x="160" y="18" text-anchor="middle" font-family="Kalam, cursive" font-size="13" font-weight="700" fill="#2b2b2b">SCl₂ — Geometria angular (polar)</text>
+          <!-- Parells solitaris -->
+          <ellipse cx="138" cy="40" rx="14" ry="8" transform="rotate(-30 138 40)" fill="none" stroke="#1a4388" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <ellipse cx="182" cy="40" rx="14" ry="8" transform="rotate(30 182 40)" fill="none" stroke="#1a4388" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <circle cx="134" cy="39" r="2" fill="#1a4388"/>
+          <circle cx="142" cy="36" r="2" fill="#1a4388"/>
+          <circle cx="178" cy="36" r="2" fill="#1a4388"/>
+          <circle cx="186" cy="39" r="2" fill="#1a4388"/>
+          <!-- Àtom S -->
+          <text x="160" y="64" text-anchor="middle" font-family="Kalam, cursive" font-size="22" font-weight="700" fill="#1a4388">S</text>
+          <!-- Enllaços covalents -->
+          <line x1="147" y1="68" x2="112" y2="106" stroke="#1a4388" stroke-width="2.4"/>
+          <line x1="173" y1="68" x2="208" y2="106" stroke="#1a4388" stroke-width="2.4"/>
+          <!-- Àtoms Cl -->
+          <text x="98" y="122" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">Cl</text>
+          <text x="222" y="122" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">Cl</text>
+          <!-- Càrregues parcials -->
+          <text x="160" y="80" text-anchor="middle" font-family="STIX Two Math, Arial, sans-serif" font-size="11" fill="#c92a2a">&delta;+</text>
+          <text x="76" y="118" text-anchor="middle" font-family="STIX Two Math, Arial, sans-serif" font-size="11" fill="#c92a2a">&delta;&minus;</text>
+          <text x="244" y="118" text-anchor="middle" font-family="STIX Two Math, Arial, sans-serif" font-size="11" fill="#c92a2a">&delta;&minus;</text>
+          <!-- Moment dipolar resultant -->
+          <line x1="160" y1="86" x2="160" y2="128" stroke="#c92a2a" stroke-width="2.4"/>
+          <polygon points="160,136 155,125 165,125" fill="#c92a2a"/>
+          <text x="178" y="125" text-anchor="start" font-family="Kalam, cursive" font-size="11.5" font-weight="700" fill="#c92a2a">&mu; &ne; 0</text>
+        </svg>
+      </div>
+
+      <div class="step-note">Com que el clor és més electronegatiu que el sofre (<span class="sym">&chi;</span>(Cl) &gt; <span class="sym">&chi;</span>(S)), cada enllaç S&ndash;Cl és polar. En ser la molècula <strong>angular</strong> (asimètrica), els dos moments dipolars dels enllaços <strong>no es cancel·len</strong> vectorialment, de manera que el moment dipolar resultant és diferent de zero (<span class="sym">&mu; &ne;</span> 0) i la molècula és <strong>polar</strong>.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">FALSA (la molècula SCl<sub>2</sub> és angular i polar, <span class="sym">&mu;</span> <span class="sym">&ne;</span> 0).</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,491 @@
+<!-- Fitxer: 2bat-taulaperiodica-024.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-taulaperiodica-024.html — Exercici 24: Energia d'ionització, ions estables, enllaç iònic i polaritat (SCl₂)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Diagrames SVG */
+    .diagram-wrapper {
+      margin: 12px 0 14px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 24 — Energia d'ionització, ions estables, enllaç iònic i polaritat (SCl<sub>2</sub>)</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 24 (2 punts)</strong> Els elements Na, Mg, S i Cl pertanyen al tercer període de la taula periòdica i tenen, respectivament, 1, 2, 6 i 7 electrons a la capa de valència.</p>
+        <p>a) Quin dels quatre elements anteriors presenta l'energia d'ionització més elevada? Justifica la resposta.</p>
+        <p>b) Raona quins seran els ions monoatòmics més estables dels elements Na i S.</p>
+        <p>c) Formula el compost que previsiblement formarà el Mg amb el Cl i indica el tipus d'enllaç existent en aquest compost.</p>
+        <p>d) Raona el tipus d'enllaç que s'establirà entre el S i el Cl quan aquests dos compostos reaccionin entre si per formar diclorur de sofre (SCl<sub>2</sub>). Es tracta d'un compost polar o apolar? Justifica la resposta.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>Na (<em>Z</em> = 11):</strong> [Ne] 3s<sup>1</sup> (1 e<sup><span class="sym">&minus;</span></sup> valència)</span></div>
+        <div><span><strong>Mg (<em>Z</em> = 12):</strong> [Ne] 3s<sup>2</sup> (2 e<sup><span class="sym">&minus;</span></sup> valència)</span></div>
+        <div><span><strong>S (<em>Z</em> = 16):</strong> [Ne] 3s<sup>2</sup> 3p<sup>4</sup> (6 e<sup><span class="sym">&minus;</span></sup> valència)</span></div>
+        <div><span><strong>Cl (<em>Z</em> = 17):</strong> [Ne] 3s<sup>2</sup> 3p<sup>5</sup> (7 e<sup><span class="sym">&minus;</span></sup> valència)</span></div>
+      </div>
+
+      <!-- Apartat a -->
+      <div class="section-title">a) Quin element presenta l'energia d'ionització més elevada?</div>
+
+      <div class="step-note">Tots quatre elements pertanyen al <strong>mateix període (període 3)</strong>, de manera que tots tenen el mateix nombre de capes electròniques (<em>n</em> = 3).</div>
+
+      <div class="step-note">En avançar d'esquerra a dreta dins d'un període, augmenta el nombre de protons del nucli i, per tant, la <strong>càrrega nuclear efectiva (<em>Z</em>*)</strong> sobre els electrons de valència, mentre que l'apantallament intern gairebé no varia. Com a conseqüència, els electrons externs són atrets amb més força, el radi atòmic disminueix i cal aportar més energia per arrencar un electró.</div>
+
+      <div class="math-line">
+        <span><span>EI<sub>1</sub>(Na) &lt; EI<sub>1</sub>(Mg) &lt; EI<sub>1</sub>(S) &lt; <strong>EI<sub>1</sub>(Cl)</strong></span></span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Energia d'ionització més elevada: el clor (Cl).</div>
+      </div>
+
+      <!-- Apartat b -->
+      <div class="section-title">b) Ions monoatòmics més estables del Na i del S</div>
+
+      <div class="step-note">Els elements tendeixen a perdre o guanyar electrons per assolir la configuració electrònica estable de <strong>gas noble</strong> (octet complet a la capa de valència):</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Sodi (Na, [Ne] 3s<sup>1</sup>):</strong> té 1 electró de valència. Li és molt favorable <strong>perdre 1 electró</strong> per assolir la configuració del neó ([Ne] = 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup>), formant el catió <strong>Na<sup>+</sup></strong>.</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Sofre (S, [Ne] 3s<sup>2</sup> 3p<sup>4</sup>):</strong> té 6 electrons de valència. Li falten 2 electrons per completar l'octet, de manera que tendeix a <strong>guanyar 2 electrons</strong> i assolir la configuració de l'argó ([Ar] = [Ne] 3s<sup>2</sup> 3p<sup>6</sup>), formant l'anió <strong>S<sup>2<span class="sym">&minus;</span></sup></strong>.</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Ions més estables: Na<sup>+</sup> i S<sup>2<span class="sym">&minus;</span></sup>.</div>
+      </div>
+
+      <!-- Apartat c -->
+      <div class="section-title">c) Compost format pel Mg i el Cl i tipus d'enllaç</div>
+
+      <div class="step-note">El <strong>magnesi (Mg)</strong> és un metall alcalinoterri (2 e<sup><span class="sym">&minus;</span></sup> de valència) que tendeix a perdre 2 electrons per formar el catió <strong>Mg<sup>2+</sup></strong> ([Ne]). El <strong>clor (Cl)</strong> és un no-metall halogen (7 e<sup><span class="sym">&minus;</span></sup> de valència) que tendeix a guanyar 1 electró per formar l'anió <strong>Cl<sup><span class="sym">&minus;</span></sup></strong> ([Ar]).</div>
+
+      <div class="math-line">
+        <span><span>Mg<sup>2+</sup> + 2 Cl<sup><span class="sym">&minus;</span></sup> <span class="sym">&rarr;</span> <strong>MgCl<sub>2</sub></strong> (diclorur de magnesi, electrònicament neutre)</span></span>
+      </div>
+
+      <div class="step-note">A causa de la gran diferència d'electronegativitat entre un metall i un no-metall, es produeix una transferència d'electrons des del Mg cap als dos àtoms de Cl, formant ions de càrrega oposada units per fortes atraccions electroestàtiques dins d'una xarxa cristal·lina: es tracta d'un <strong>enllaç iònic</strong>.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Fórmula: MgCl<sub>2</sub> &nbsp;|&nbsp; Tipus d'enllaç: enllaç iònic.</div>
+      </div>
+
+      <!-- Apartat d -->
+      <div class="section-title">d) Enllaç i polaritat de la molècula de diclorur de sofre (SCl<sub>2</sub>)</div>
+
+      <div class="step-note">Tant el <strong>sofre (S)</strong> com el <strong>clor (Cl)</strong> són elements <strong>no-metalls</strong> amb electronegativitats elevades i similars. Per completar els seus octets, comparteixen electrons formant <strong>enllaços covalents simples polars</strong> (2 parells compartits).</div>
+
+      <div class="math-line">
+        <span><span><em>e</em><sup><span class="sym">&minus;</span></sup> valència totals (SCl<sub>2</sub>) = 6 (S) + 2 &middot; 7 (Cl) = <strong>20 electrons</strong> (10 parells)</span></span>
+      </div>
+
+      <div class="step-note">Segons la <strong>TRPECV</strong>, l'àtom central de sofre (S) presenta <strong>2 parells enllaçants</strong> (units als dos àtoms de Cl) i <strong>2 parells solitaris (no enllaçants)</strong>, és a dir, una geometria de tipus <strong>AX<sub>2</sub>E<sub>2</sub></strong>. La distribució dels 4 parells electrònics és tetraèdrica, però la <strong>geometria molecular és angular</strong> (angle Cl&ndash;S&ndash;Cl &lt; 109,5&deg;, ~103&deg;).</div>
+
+      <!-- Diagrama SVG -->
+      <div class="diagram-wrapper">
+        <svg width="320" height="145" viewBox="0 0 320 145" xmlns="http://www.w3.org/2000/svg">
+          <text x="160" y="18" text-anchor="middle" font-family="Kalam, cursive" font-size="13" font-weight="700" fill="#2b2b2b">SCl₂ — Geometria angular (polar)</text>
+          <!-- Parells solitaris -->
+          <ellipse cx="138" cy="40" rx="14" ry="8" transform="rotate(-30 138 40)" fill="none" stroke="#1a4388" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <ellipse cx="182" cy="40" rx="14" ry="8" transform="rotate(30 182 40)" fill="none" stroke="#1a4388" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <circle cx="134" cy="39" r="2" fill="#1a4388"/>
+          <circle cx="142" cy="36" r="2" fill="#1a4388"/>
+          <circle cx="178" cy="36" r="2" fill="#1a4388"/>
+          <circle cx="186" cy="39" r="2" fill="#1a4388"/>
+          <!-- Àtom S -->
+          <text x="160" y="64" text-anchor="middle" font-family="Kalam, cursive" font-size="22" font-weight="700" fill="#1a4388">S</text>
+          <!-- Enllaços covalents -->
+          <line x1="147" y1="68" x2="112" y2="106" stroke="#1a4388" stroke-width="2.4"/>
+          <line x1="173" y1="68" x2="208" y2="106" stroke="#1a4388" stroke-width="2.4"/>
+          <!-- Àtoms Cl -->
+          <text x="98" y="122" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">Cl</text>
+          <text x="222" y="122" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">Cl</text>
+          <!-- Càrregues parcials -->
+          <text x="160" y="80" text-anchor="middle" font-family="STIX Two Math, Arial, sans-serif" font-size="11" fill="#c92a2a">&delta;+</text>
+          <text x="76" y="118" text-anchor="middle" font-family="STIX Two Math, Arial, sans-serif" font-size="11" fill="#c92a2a">&delta;&minus;</text>
+          <text x="244" y="118" text-anchor="middle" font-family="STIX Two Math, Arial, sans-serif" font-size="11" fill="#c92a2a">&delta;&minus;</text>
+          <!-- Moment dipolar resultant -->
+          <line x1="160" y1="86" x2="160" y2="128" stroke="#c92a2a" stroke-width="2.4"/>
+          <polygon points="160,136 155,125 165,125" fill="#c92a2a"/>
+          <text x="178" y="125" text-anchor="start" font-family="Kalam, cursive" font-size="11.5" font-weight="700" fill="#c92a2a">&mu; &ne; 0</text>
+        </svg>
+      </div>
+
+      <div class="step-note">Com que el clor és més electronegatiu que el sofre (<span class="sym">&chi;</span>(Cl) &gt; <span class="sym">&chi;</span>(S)), cada enllaç S&ndash;Cl és polar. A causa de la geometria <strong>angular</strong> (asimètrica), els dos moments dipolars dels enllaços <strong>no s'anul·len</strong> vectorialment, i per tant la molècula té un moment dipolar net diferent de zero (<span class="sym">&mu; &ne;</span> 0).</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Enllaç covalent simple &nbsp;|&nbsp; Molècula polar (<span class="sym">&mu;</span> <span class="sym">&ne;</span> 0).</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!-- Fitxer: 2bat-taulaperiodica-018.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-taulaperiodica-018.html — Exercici 18: Propietats periòdiques, electrons desaparellats i nombres quàntics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Diagrames SVG */
+    .diagram-wrapper {
+      margin: 10px 0 12px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 18 — Propietats periòdiques, electrons desaparellats i nombres quàntics</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 18 (2 punts)</strong> Indica de manera raonada si les afirmacions següents són vertaderes o falses:</p>
+        <p>a) El radi atòmic del brom és menor que el del calci.</p>
+        <p>b) El fòsfor presenta dos electrons desaparellats en el seu estat fonamental.</p>
+        <p>c) La combinació de nombres quàntics (2, 1, 3, <span class="sym">&minus;</span>1/2) està permesa.</p>
+        <p>d) El fluor és l'halogen amb major electronegativitat del grup 17 de la taula periòdica.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>Brom (Br):</strong> <em>Z</em> = 35 ([Ar] 3d<sup>10</sup> 4s<sup>2</sup> 4p<sup>5</sup>)</span></div>
+        <div><span><strong>Calci (Ca):</strong> <em>Z</em> = 20 ([Ar] 4s<sup>2</sup>)</span></div>
+        <div><span><strong>Fòsfor (P):</strong> <em>Z</em> = 15 ([Ne] 3s<sup>2</sup> 3p<sup>3</sup>)</span></div>
+        <div><span><strong>Grup 17 (halògens):</strong> F, Cl, Br, I, At</span></div>
+      </div>
+
+      <!-- Apartat a -->
+      <div class="section-title">a) El radi atòmic del brom és menor que el del calci</div>
+
+      <div class="step-note">Situem tots dos elements a la taula periòdica a partir de les seves configuracions electròniques:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Ca (<em>Z</em> = 20):</strong> [Ar] 4s<sup>2</sup> &nbsp;<span class="sym">&rarr;</span> <strong>Període 4, Grup 2</strong> (4 capes electròniques).</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Br (<em>Z</em> = 35):</strong> [Ar] 3d<sup>10</sup> 4s<sup>2</sup> 4p<sup>5</sup> &nbsp;<span class="sym">&rarr;</span> <strong>Període 4, Grup 17</strong> (4 capes electròniques).</span>
+      </div>
+
+      <div class="step-note">Tots dos elements pertanyen al <strong>mateix període (període 4)</strong>. En avançar d'esquerra a dreta dins d'un període, augmenta el nombre de protons del nucli i, per tant, la <strong>càrrega nuclear efectiva (<em>Z</em>*)</strong> sobre els electrons de l'última capa. Això fa que el brom atregui amb més força el seu núvol electrònic i tingui un radi atòmic més petit que el calci: <strong><em>r</em>(Br) &lt; <em>r</em>(Ca)</strong>.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">VERTADERA (<em>r</em>(Br) &lt; <em>r</em>(Ca)).</div>
+      </div>
+
+      <!-- Apartat b -->
+      <div class="section-title">b) El fòsfor presenta dos electrons desaparellats en el seu estat fonamental</div>
+
+      <div class="step-note">Escrivim la configuració electrònica del fòsfor (P, <em>Z</em> = 15) i distribuïm els electrons de la subcapa <strong>3p</strong> seguint la <strong>regla de Hund</strong> (màxima multiplicitat):</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>P (15 e<sup><span class="sym">&minus;</span></sup>):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>3</sup> &nbsp;<span class="sym">&rArr;</span> 3p<sub>x</sub><sup>1</sup> 3p<sub>y</sub><sup>1</sup> 3p<sub>z</sub><sup>1</sup></span>
+      </div>
+
+      <!-- Diagrama d'orbitals SVG -->
+      <div class="diagram-wrapper">
+        <svg width="260" height="70" viewBox="0 0 260 70" xmlns="http://www.w3.org/2000/svg">
+          <text x="130" y="16" text-anchor="middle" font-family="Kalam, cursive" font-size="12" font-weight="700" fill="#2b2b2b">Subcapa 3p del fòsfor (P)</text>
+          <!-- Caixa 3px -->
+          <rect x="65" y="24" width="38" height="28" fill="#fff5f5" stroke="#1a4388" stroke-width="1.6"/>
+          <text x="84" y="43" text-anchor="middle" font-family="STIX Two Math, Arial, sans-serif" font-size="18" font-weight="700" fill="#c92a2a">&uarr;</text>
+          <text x="84" y="65" text-anchor="middle" font-family="Kalam, cursive" font-size="10.5" fill="#1a4388">3pₓ</text>
+          <!-- Caixa 3py -->
+          <rect x="111" y="24" width="38" height="28" fill="#fff5f5" stroke="#1a4388" stroke-width="1.6"/>
+          <text x="130" y="43" text-anchor="middle" font-family="STIX Two Math, Arial, sans-serif" font-size="18" font-weight="700" fill="#c92a2a">&uarr;</text>
+          <text x="130" y="65" text-anchor="middle" font-family="Kalam, cursive" font-size="10.5" fill="#1a4388">3pᵧ</text>
+          <!-- Caixa 3pz -->
+          <rect x="157" y="24" width="38" height="28" fill="#fff5f5" stroke="#1a4388" stroke-width="1.6"/>
+          <text x="176" y="43" text-anchor="middle" font-family="STIX Two Math, Arial, sans-serif" font-size="18" font-weight="700" fill="#c92a2a">&uarr;</text>
+          <text x="176" y="65" text-anchor="middle" font-family="Kalam, cursive" font-size="10.5" fill="#1a4388">3p₂</text>
+        </svg>
+      </div>
+
+      <div class="step-note">Com es veu al diagrama, els 3 electrons 3p ocupen els tres orbitals degenerats amb espins paral·lels; per tant, el fòsfor presenta <span class="highlight-red"><strong>tres electrons desaparellats</strong></span> (no dos).</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">FALSA (presenta 3 electrons desaparellats).</div>
+      </div>
+
+      <!-- Apartat c -->
+      <div class="section-title">c) La combinació de nombres quàntics (2, 1, 3, <span class="sym">&minus;</span>1/2) està permesa</div>
+
+      <div class="step-note">Comprovem les restriccions que han de complir els quatre nombres quàntics (<em>n</em>, <em>l</em>, <em>m<sub>l</sub></em>, <em>m<sub>s</sub></em>):</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong><em>n</em> = 2:</strong> permès (enter positiu: 1, 2, 3, ...).</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong><em>l</em> = 1:</strong> permès (0 <span class="sym">&le;</span> <em>l</em> <span class="sym">&le;</span> <em>n</em> <span class="sym">&minus;</span> 1; per a <em>n</em> = 2, <em>l</em> pot ser 0 o 1).</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <span class="highlight-red"><strong><em>m<sub>l</sub></em> = 3: NO permès!</strong></span> El nombre quàntic magnètic només pot prendre valors enters entre <span class="sym">&minus;</span><em>l</em> i +<em>l</em>. Per a <em>l</em> = 1, només s'admeten <strong><em>m<sub>l</sub></em> = <span class="sym">&minus;</span>1, 0, +1</strong>.</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong><em>m<sub>s</sub></em> = <span class="sym">&minus;</span>1/2:</strong> permès (només pot ser +1/2 o <span class="sym">&minus;</span>1/2).</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">FALSA (<em>m<sub>l</sub></em> no pot valdre 3 quan <em>l</em> = 1).</div>
+      </div>
+
+      <!-- Apartat d -->
+      <div class="section-title">d) El fluor és l'halogen amb major electronegativitat del grup 17</div>
+
+      <div class="step-note">L'<strong>electronegativitat</strong> mesura la tendència d'un àtom a atraure els electrons compartits d'un enllaç químic. Dins d'un mateix grup (en aquest cas, el grup 17: F, Cl, Br, I, At), en pujar augmenta l'electronegativitat perquè disminueix el nombre de capes electròniques i l'efecte d'apantallament intern.</div>
+
+      <div class="step-note">El <strong>fluor (F, <em>Z</em> = 9)</strong> és l'element situat més amunt del grup 17 (període 2, només 2 capes electròniques), amb el radi atòmic més petit i una càrrega nuclear efectiva molt elevada. Per això és l'halogen (i, de fet, l'element de tota la taula periòdica) més electronegatiu:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&chi;</span>(F) &gt; <span class="sym">&chi;</span>(Cl) &gt; <span class="sym">&chi;</span>(Br) &gt; <span class="sym">&chi;</span>(I) &gt; <span class="sym">&chi;</span>(At)</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">VERTADERA (el fluor és l'element més electronegatiu del grup 17).</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!-- Fitxer: 2bat-taulaperiodica-016.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-taulaperiodica-016.html — Exercici 16: Configuracions electròniques, electronegativitat i enllaç</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Diagrames SVG */
+    .diagram-wrapper {
+      margin: 10px 0 12px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 16 — Configuracions electròniques, electronegativitat i enllaç</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 16</strong> Les configuracions electròniques de dos elements, A i B, són respectivament: 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>3</sup> i 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup>. Justifica raonadament la veracitat de les afirmacions següents:</p>
+        <p>a) L'electronegativitat de A és major que la de B.</p>
+        <p>b) L'element B es tracta d'un metall del segon període.</p>
+        <p>c) A la molècula de A<sub>2</sub> es forma un enllaç iònic.</p>
+        <p>d) Els ions A<sup>2<span class="sym">&minus;</span></sup> i B<sup>2+</sup> són isoelectrònics.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>Element A:</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>3</sup> (<em>Z</em> = 7, Nitrogen, N)</span></div>
+        <div><span><strong>Ubicació A:</strong> Període 2, grup 15 (no-metall)</span></div>
+        <div><span><strong>Element B:</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> (<em>Z</em> = 12, Magnesi, Mg)</span></div>
+        <div><span><strong>Ubicació B:</strong> Període 3, grup 2 (metall alcalinoterri)</span></div>
+      </div>
+
+      <!-- Apartat a -->
+      <div class="section-title">a) L'electronegativitat de A és major que la de B</div>
+
+      <div class="step-note">Identifiquem la posició a la taula periòdica de tots dos elements a partir de les seves configuracions electròniques:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>A (N, <em>Z</em> = 7):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>3</sup> &nbsp;<span class="sym">&rarr;</span> <strong>Període 2, Grup 15</strong> (no-metall, 2 capes electròniques).</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>B (Mg, <em>Z</em> = 12):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> &nbsp;<span class="sym">&rarr;</span> <strong>Període 3, Grup 2</strong> (metall, 3 capes electròniques).</span>
+      </div>
+
+      <div class="step-note">L'electronegativitat augmenta cap amunt en un grup (menys capes electròniques i menor apantallament) i cap a la dreta en un període (major càrrega nuclear efectiva, <em>Z</em>*). L'element A (N) es troba simultàniament un període més amunt i molt més a la dreta que B (Mg), per la qual cosa té un radi més petit i atrau els electrons d'enllaç amb molta més força.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">VERTADERA (<span class="sym">&chi;</span>(A) &gt; <span class="sym">&chi;</span>(B)).</div>
+      </div>
+
+      <!-- Apartat b -->
+      <div class="section-title">b) L'element B es tracta d'un metall del segon període</div>
+
+      <div class="step-note">Analitzem la configuració electrònica de l'element B: <strong>1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup></strong>.</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Té 2 electrons a la seva capa de valència (3s<sup>2</sup>) que perd fàcilment per formar el catió B<sup>2+</sup>: per tant, sí que és un <strong>metall</strong> (grup 2, alcalinoterri: magnesi, Mg).</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Tanmateix, el nivell quàntic principal més alt ocupat és <span class="highlight-red"><strong><em>n</em> = 3</strong></span> (capa 3s), la qual cosa indica que pertany al <strong>tercer període</strong> (i no al segon).</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">FALSA (B és un metall, però pertany al tercer període).</div>
+      </div>
+
+      <!-- Apartat c -->
+      <div class="section-title">c) A la molècula de A<sub>2</sub> es forma un enllaç iònic</div>
+
+      <div class="step-note">L'element A (nitrogen, N) és un <strong>no-metall</strong> del grup 15 amb 5 electrons a la capa de valència (2s<sup>2</sup> 2p<sup>3</sup>). En unir-se dos àtoms idèntics de A per formar la molècula diatòmica A<sub>2</sub> (N<sub>2</sub>), la diferència d'electronegativitat és nul·la (<span class="sym">&Delta;&chi;</span> = 0).</div>
+
+      <div class="step-note">Per assolir l'octet complet, tots dos àtoms comparteixen 3 parells d'electrons formant un <strong>enllaç covalent triple apolar</strong> (N<span class="sym">&equiv;</span>N), no pas un enllaç iònic (que requeriria un metall i un no-metall amb gran diferència d'electronegativitat).</div>
+
+      <!-- Diagrama de Lewis SVG -->
+      <div class="diagram-wrapper">
+        <svg width="260" height="68" viewBox="0 0 260 68" xmlns="http://www.w3.org/2000/svg">
+          <!-- Triple enllaç -->
+          <line x1="94" y1="29" x2="166" y2="29" stroke="#c92a2a" stroke-width="2.2"/>
+          <line x1="94" y1="36" x2="166" y2="36" stroke="#c92a2a" stroke-width="2.2"/>
+          <line x1="94" y1="43" x2="166" y2="43" stroke="#c92a2a" stroke-width="2.2"/>
+          <!-- Àtom esquerre -->
+          <text x="76" y="43" text-anchor="middle" font-family="Kalam, cursive" font-size="22" font-weight="700" fill="#1a4388">N</text>
+          <circle cx="54" cy="31" r="2.2" fill="#1a4388"/>
+          <circle cx="54" cy="41" r="2.2" fill="#1a4388"/>
+          <!-- Àtom dret -->
+          <text x="184" y="43" text-anchor="middle" font-family="Kalam, cursive" font-size="22" font-weight="700" fill="#1a4388">N</text>
+          <circle cx="206" cy="31" r="2.2" fill="#1a4388"/>
+          <circle cx="206" cy="41" r="2.2" fill="#1a4388"/>
+          <!-- Etiqueta -->
+          <text x="130" y="18" text-anchor="middle" font-family="Kalam, cursive" font-size="11.5" font-weight="700" fill="#c92a2a">enllaç covalent triple</text>
+        </svg>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">FALSA (es forma un enllaç covalent triple apolar).</div>
+      </div>
+
+      <!-- Apartat d -->
+      <div class="section-title">d) Els ions A<sup>2<span class="sym">&minus;</span></sup> i B<sup>2+</sup> són isoelectrònics</div>
+
+      <div class="step-note">Calculem el nombre d'electrons i la configuració electrònica de cada ió a partir dels nombres atòmics (<em>Z</em><sub>A</sub> = 7 i <em>Z</em><sub>B</sub> = 12):</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>A<sup>2<span class="sym">&minus;</span></sup></strong> (7 + 2 = <span class="highlight-red"><strong>9 e<sup><span class="sym">&minus;</span></sup></strong></span>): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>5</sup></span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>B<sup>2+</sup></strong> (12 <span class="sym">&minus;</span> 2 = <span class="highlight-red"><strong>10 e<sup><span class="sym">&minus;</span></sup></strong></span>): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> &nbsp;(= [Ne])</span>
+      </div>
+
+      <div class="step-note">Dues espècies són <strong>isoelectròniques</strong> quan tenen el mateix nombre d'electrons i la mateixa configuració electrònica. Com que A<sup>2<span class="sym">&minus;</span></sup> té 9 electrons i B<sup>2+</sup> en té 10, <strong>no són isoelectrònics</strong> (per ser-ho amb B<sup>2+</sup>, l'ió hauria de ser A<sup>3<span class="sym">&minus;</span></sup>, N<sup>3<span class="sym">&minus;</span></sup>, amb 10 e<sup><span class="sym">&minus;</span></sup>).</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">FALSA (A<sup>2<span class="sym">&minus;</span></sup> té 9 e<sup><span class="sym">&minus;</span></sup> i B<sup>2+</sup> té 10 e<sup><span class="sym">&minus;</span></sup>).</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

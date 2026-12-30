@@ -1,0 +1,451 @@
+<!-- Fitxer: 2bat-taulaperiodica-011.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-taulaperiodica-011.html — Exercici 11: Radi atòmic i primera energia d'ionització</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 11 — Radi atòmic i primera energia d'ionització</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 11</strong></p>
+        <p>a) Ordena les següents espècies químiques de major a menor radi atòmic: Li, F i Rb. Justifica la resposta.</p>
+        <p>b) Defineix la primera energia d'ionització.</p>
+        <p>c) Assigna els següents valors de la primera energia d'ionització expressats en kJ/mol: 496; 1314 i 1618 als elements F, Na i O. Justifica l'assignació realitzada.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>Li:</strong> <em>Z</em> = 3 (grup 1, període 2)</span></div>
+        <div><span><strong>Rb:</strong> <em>Z</em> = 37 (grup 1, període 5)</span></div>
+        <div><span><strong>F:</strong> <em>Z</em> = 9 &nbsp;|&nbsp; <strong>O:</strong> <em>Z</em> = 8 (període 2)</span></div>
+        <div><span><strong>Na:</strong> <em>Z</em> = 11 (grup 1, període 3)</span></div>
+      </div>
+
+      <!-- Apartat a -->
+      <div class="section-title">a) Ordenació de major a menor radi atòmic: Li, F i Rb</div>
+
+      <div class="step-note">Comparem les configuracions electròniques i la posició a la taula periòdica de cada element:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Li (<em>Z</em> = 3):</strong> 1s<sup>2</sup> 2s<sup>1</sup> &nbsp;<span class="sym">&rarr;</span> Grup 1, període 2 (<strong>2 capes</strong> electròniques)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>F (<em>Z</em> = 9):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>5</sup> &nbsp;<span class="sym">&rarr;</span> Grup 17, període 2 (<strong>2 capes</strong> electròniques)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Rb (<em>Z</em> = 37):</strong> [Kr] 5s<sup>1</sup> &nbsp;<span class="sym">&rarr;</span> Grup 1, període 5 (<strong>5 capes</strong> electròniques)</span>
+      </div>
+
+      <div class="step-note">Apliquem les dues tendències periòdiques del radi atòmic:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Rb vs. Li (mateix grup 1):</strong> en baixar dins d'un grup, augmenta el nombre de capes electròniques (5 enfront de 2) i l'efecte d'apantallament intern. Els electrons externs estan molt més allunyats del nucli, per tant <strong><em>r</em>(Rb) &gt; <em>r</em>(Li)</strong>.</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Li vs. F (mateix període 2):</strong> tots dos tenen 2 capes electròniques, però el fluor té una càrrega nuclear molt més gran (9 protons enfront de 3) i, per tant, una <strong>càrrega nuclear efectiva (<em>Z</em>*)</strong> superior que atrau més fortament el núvol electrònic. Així doncs, <strong><em>r</em>(Li) &gt; <em>r</em>(F)</strong>.</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box"><em>r</em>(Rb) &gt; <em>r</em>(Li) &gt; <em>r</em>(F)</div>
+      </div>
+
+      <!-- Apartat b -->
+      <div class="section-title">b) Definició de primera energia d'ionització</div>
+
+      <div class="step-note">La <strong>primera energia d'ionització (EI<sub>1</sub>)</strong> és la <strong>mínima energia</strong> que cal aportar a un àtom neutre en <strong>estat gasós</strong> i en el seu <strong>estat fonamental</strong> per arrencar-li el seu electró més extern (més dèbilment unit) i convertir-lo en un catió monovalent gasós.</div>
+
+      <div class="math-line">
+        <span>X(g) + EI<sub>1</sub> <span class="sym">&rarr;</span> X<sup>+</sup>(g) + e<sup><span class="sym">&minus;</span></sup></span>
+      </div>
+
+      <div class="step-note">És sempre un procés endotèrmic (EI<sub>1</sub> &gt; 0) i se sol expressar en <strong>kJ/mol</strong> o en <strong>eV</strong>.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">EI<sub>1</sub>: energia mínima per arrencar 1 e<sup><span class="sym">&minus;</span></sup> d'un àtom neutre gasós en estat fonamental.</div>
+      </div>
+
+      <!-- Apartat c -->
+      <div class="section-title">c) Assignació de valors d'EI<sub>1</sub> (496, 1314 i 1618 kJ/mol) a F, Na i O</div>
+
+      <div class="step-note">Ordenem primer els valors de menor a major: <strong>496 &lt; 1314 &lt; 1618 kJ/mol</strong>. Comparem ara la posició i configuració electrònica dels tres elements:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Na (<em>Z</em> = 11):</strong> [Ne] 3s<sup>1</sup> &nbsp;<span class="sym">&rarr;</span> Grup 1 (alcalí), període 3 (3 capes). Té el radi més gran i l'electró 3s<sup>1</sup> molt apantallat; en perdre'l assoleix la configuració estable de gas noble ([Ne]). Requereix la <strong>mínima energia (496 kJ/mol)</strong>.</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>O (<em>Z</em> = 8):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>4</sup> &nbsp;<span class="sym">&rarr;</span> Grup 16, període 2 (2 capes). Està al mateix període que el F, però un grup més a l'esquerra (menor <em>Z</em>* i radi lleugerament més gran). Li correspon el valor intermedi: <strong>1314 kJ/mol</strong>.</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>F (<em>Z</em> = 9):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>5</sup> &nbsp;<span class="sym">&rarr;</span> Grup 17 (halogen), període 2 (2 capes). D'aquest trio és el que té el radi més petit i la càrrega nuclear efectiva més gran, de manera que reté els seus electrons amb la màxima força. Li correspon el valor més elevat: <strong>1618 kJ/mol</strong>.</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Na: 496 kJ/mol &nbsp;|&nbsp; O: 1314 kJ/mol &nbsp;|&nbsp; F: 1618 kJ/mol</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
