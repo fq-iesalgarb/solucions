@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercici 23 — Termoquímica: entalpia de combustió i vaporització</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink-blue: #1a4388;
+      --ink-dark: #2b2b2b;
+      --ink-red: #c92a2a;
+      --grid-color: rgba(135, 190, 235, 0.35);
+      --bg-outer: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-outer);
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: var(--ink-blue);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-display {
+      min-width: 46px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor pare del full A4 */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: var(--ink-blue);
+      transform-origin: top center;
+      position: relative;
+    }
+
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      background-position: top left;
+    }
+
+    /* Símbols grecs i matemàtics compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Capçalera */
+    .header-box {
+      border-bottom: 2px solid var(--ink-dark);
+      margin-bottom: 14px;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin: 0;
+      line-height: 1.25;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      line-height: 1.48;
+      color: var(--ink-dark);
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    .enunciat .rxn-enunciat {
+      text-align: center;
+      margin: 8px 0;
+      font-size: 12pt;
+    }
+
+    .enunciat-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 10.5pt;
+      background-color: #ffffff;
+    }
+
+    .enunciat-table th,
+    .enunciat-table td {
+      border: 1px solid #2b2b2b;
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 14px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: var(--ink-blue);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-box-title {
+      font-weight: 700;
+      color: var(--ink-dark);
+      margin-bottom: 4px;
+      font-size: 11.5pt;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2px 18px;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: var(--ink-dark);
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: var(--ink-blue);
+      margin: 6px 0 2px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: var(--ink-blue);
+      margin: 4px 0 4px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .math-line.indent {
+      margin-left: 26px;
+    }
+
+    /* Fraccions rectes */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.15;
+    }
+
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      border-radius: 0;
+      padding: 0 4px 1px 4px;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 1px 4px 0 4px;
+      text-align: center;
+    }
+
+    /* Color vermell per destacar */
+    .red-accent {
+      color: var(--ink-red);
+      font-weight: 700;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+      margin: 6px 0 10px 0;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Impressió */
+    @page {
+      size: A4 portrait;
+      margin: 20mm;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background-color: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+          linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px) !important;
+        background-size: 5mm 5mm !important;
+        background-position: top left !important;
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+
+      .page-a4 {
+        padding: 0 !important;
+        width: auto !important;
+        min-height: auto !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        transform: none !important;
+        background-color: transparent !important;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none !important;
+      }
+
+      .enunciat,
+      .result-box {
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de controls superior -->
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btnWhite" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btnGrid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)" title="Redueix">&minus;</button>
+      <span id="zoomLabel" class="zoom-display">100%</span>
+      <button onclick="changeZoom(0.1)" title="Amplia">+</button>
+      <button onclick="fitWidth()">Ajusta a l'amplada</button>
+      <button onclick="fitHeight()">Ajusta a l'alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimeix / Desa PDF</button>
+    </div>
+  </div>
+
+  <!-- Àrea de visualització -->
+  <div class="viewer-wrapper" id="viewer">
+    <div class="page-a4" id="page">
+
+      <!-- Capçalera -->
+      <div class="header-box">
+        <h1>Exercici 23 — Termoquímica: entalpia de combustió i vaporització</h1>
+      </div>
+
+      <!-- Enunciat -->
+      <div class="enunciat">
+        <p><strong>Exercici 23 (2 punts)</strong> El benzè (C<sub>6</sub>H<sub>6</sub>) és un hidrocarbur perillós, ja que emet vapors tòxics, els quals poden produir càncer. Aquest compost es troba present al fum del tabac. La reacció de combustió del benzè és la següent:</p>
+        <p class="rxn-enunciat"><span>C<sub>6</sub>H<sub>6</sub>(l) + 15/2 O<sub>2</sub>(g) <span class="sym">&rarr;</span> 6 CO<sub>2</sub>(g) + 3 H<sub>2</sub>O(l)</span></p>
+        <p><strong>a)</strong> Calcula l'entalpia estàndard a 298 K de la reacció de combustió del benzè a partir de les dades de la taula 1. Indica si el procés és endotèrmic o exotèrmic.</p>
+        <p><strong>b)</strong> El benzè és un hidrocarbur que es pot vaporitzar en condicions estàndard a 298 K. Calcula l'energia necessària per vaporitzar 1 kg de benzè líquid a partir de les dades de la taula 1.</p>
+        <table class="enunciat-table">
+          <tr>
+            <th>Substància</th>
+            <td>H<sub>2</sub>O (l)</td>
+            <td>CO<sub>2</sub> (g)</td>
+            <td>C<sub>6</sub>H<sub>6</sub> (l)</td>
+            <td>C<sub>6</sub>H<sub>6</sub> (g)</td>
+          </tr>
+          <tr>
+            <th><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup> (kJ mol<sup>&minus;1</sup>)</th>
+            <td>&minus;286</td>
+            <td>&minus;394</td>
+            <td>+49</td>
+            <td>+83</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Caixa de dades -->
+      <div class="data-box">
+        <div class="data-box-title">Dades principals i conversions al SI</div>
+        <div class="data-grid">
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(H<sub>2</sub>O, l) = &minus;286 kJ/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(CO<sub>2</sub>, g) = &minus;394 kJ/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(C<sub>6</sub>H<sub>6</sub>, l) = +49 kJ/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(C<sub>6</sub>H<sub>6</sub>, g) = +83 kJ/mol</span></div>
+          <div><span><span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(O<sub>2</sub>, g) = 0 kJ/mol</span></div>
+          <div><span><em>m</em>(C<sub>6</sub>H<sub>6</sub>) = 1 kg = 1000 g</span></div>
+          <div><span><em>M</em>(C<sub>6</sub>H<sub>6</sub>) = 6&middot;12 + 6&middot;1 = 78 g/mol</span></div>
+          <div><span><em>T</em> = 298 K</span></div>
+        </div>
+      </div>
+
+      <!-- Apartat a -->
+      <div class="section-title">a) Entalpia estàndard de combustió del benzè</div>
+
+      <p class="step-note">1. Apliquem l'expressió de l'entalpia de reacció a partir de les entalpies estàndard de formació:</p>
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup>&deg;</sup> = <span class="sym">&sum;</span> <em>n</em><sub>p</sub> &middot; <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(productes) &minus; <span class="sym">&sum;</span> <em>n</em><sub>r</sub> &middot; <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(reactius)</span>
+      </div>
+
+      <p class="step-note">2. Escrivim l'equació simbòlica per a la reacció C<sub>6</sub>H<sub>6</sub>(l) + 15/2 O<sub>2</sub>(g) <span class="sym">&rarr;</span> 6 CO<sub>2</sub>(g) + 3 H<sub>2</sub>O(l):</p>
+      <div class="math-line indent">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup>&deg;</sup> = [ 6 &middot; <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(CO<sub>2</sub>, g) + 3 &middot; <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(H<sub>2</sub>O, l) ] &minus; [ 1 &middot; <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(C<sub>6</sub>H<sub>6</sub>, l) +</span>
+        <span class="frac"><span class="num">15</span><span class="den">2</span></span>
+        <span>&middot; <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(O<sub>2</sub>, g) ]</span>
+      </div>
+
+      <p class="step-note">3. Substituïm els valors numèrics de la taula 1 (recordant que <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(O<sub>2</sub>, g) = 0):</p>
+      <div class="math-line indent">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup>&deg;</sup> = [ 6 &middot; (&minus;394) + 3 &middot; (&minus;286) ] &minus; [ 1 &middot; (+49) + 0 ]</span>
+      </div>
+      <div class="math-line indent">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup>&deg;</sup> = ( &minus;2364 &minus; 858 ) &minus; 49 = &minus;3222 &minus; 49 = &minus;3271 kJ/mol</span>
+      </div>
+
+      <p class="step-note">4. Com que <span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup>&deg;</sup> &lt; 0, la reacció <span class="red-accent">desprèn calor</span> i, per tant, el procés és <strong>exotèrmic</strong>. Arrodonint a tres xifres significatives:</p>
+
+      <div class="result-wrapper">
+        <div class="result-box">
+          <span><span class="sym">&Delta;</span><em>H</em><sub>r</sub><sup>&deg;</sup> = &minus;3,27 &middot; 10<sup>3</sup> kJ/mol &nbsp; (procés exotèrmic)</span>
+        </div>
+      </div>
+
+      <!-- Apartat b -->
+      <div class="section-title">b) Energia necessària per vaporitzar 1 kg de benzè líquid</div>
+
+      <p class="step-note">1. Escrivim el procés de vaporització del benzè i en calculem l'entalpia molar estàndard:</p>
+      <div class="math-line">
+        <span>C<sub>6</sub>H<sub>6</sub>(l) <span class="red-accent"><span class="sym">&rarr;</span></span> C<sub>6</sub>H<sub>6</sub>(g)</span>
+      </div>
+      <div class="math-line indent">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>vap</sub><sup>&deg;</sup> = <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(C<sub>6</sub>H<sub>6</sub>, g) &minus; <span class="sym">&Delta;</span><em>H</em><sub>f</sub><sup>&deg;</sup>(C<sub>6</sub>H<sub>6</sub>, l)</span>
+      </div>
+      <div class="math-line indent">
+        <span><span class="sym">&Delta;</span><em>H</em><sub>vap</sub><sup>&deg;</sup> = +83 &minus; (+49) = +34 kJ/mol</span>
+      </div>
+
+      <p class="step-note">2. Calculem el nombre de mols de benzè que hi ha en 1 kg (1000 g):</p>
+      <div class="math-line indent">
+        <span><em>n</em> =</span>
+        <span class="frac"><span class="num"><em>m</em></span><span class="den"><em>M</em></span></span>
+        <span>=</span>
+        <span class="frac"><span class="num">1000 g</span><span class="den">78 g/mol</span></span>
+        <span>= 12,82 mol</span>
+      </div>
+
+      <p class="step-note">3. Calculem l'energia (calor a pressió constant) necessària per vaporitzar aquesta quantitat de benzè:</p>
+      <div class="math-line indent">
+        <span><em>Q</em> = <em>n</em> &middot; <span class="sym">&Delta;</span><em>H</em><sub>vap</sub><sup>&deg;</sup> = 12,82 mol &middot; 34 kJ/mol = 435,9 kJ <span class="sym">&approx;</span> 436 kJ</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">
+          <span><em>Q</em> = 436 kJ</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomLabel = document.getElementById('zoomLabel');
+
+    function setPaper(mode) {
+      const btnWhite = document.getElementById('btnWhite');
+      const btnGrid = document.getElementById('btnGrid');
+      if (mode === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomLabel.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      applyZoom(currentZoom + delta);
+    }
+
+    function fitWidth() {
+      const viewerWidth = document.getElementById('viewer').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(viewerWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availableHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availableHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
