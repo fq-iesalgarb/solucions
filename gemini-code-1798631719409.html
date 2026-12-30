@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solucionari — Examen Taula periòdica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (OBLIGATORI) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-level {
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Contenidor pare del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    /* Paper quadriculat 5mm */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols grecs i matemàtics compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Encapçalament */
+    .header-box {
+      margin-bottom: 14px;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.3;
+    }
+
+    /* Caixa d'enunciat (OBLIGATORI) */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin-bottom: 4px;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 4px 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0 4px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final (OBLIGATORI) */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Fraccions rectes */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      border-radius: 0;
+      padding: 0 3px 1px 3px;
+      line-height: 1.1;
+    }
+    .frac .den {
+      padding: 1px 3px 0 3px;
+      line-height: 1.1;
+    }
+
+    .red-highlight {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Taula de valors */
+    table.sol-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 12px 0;
+      font-size: 11.5pt;
+      color: #1a4388;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    table.sol-table th, table.sol-table td {
+      border: 1.5px solid #1a4388;
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    table.sol-table th {
+      background-color: rgba(26, 67, 136, 0.08);
+      font-weight: 700;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Estils d'impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+        display: block;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        overflow: visible;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btnWhite" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btnGrid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)">Zoom &minus;</button>
+      <span class="zoom-level" id="zoomLabel">100%</span>
+      <button onclick="changeZoom(0.1)">Zoom +</button>
+    </div>
+    <div class="group">
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desar PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewerWrapper">
+    <div class="page-a4" id="page">
+
+      <div class="header-box">
+        <h1>Examen — Taula periòdica i propietats periòdiques</h1>
+      </div>
+
+      <div class="data-box">
+        <div><strong>Càrrega nuclear efectiva:</strong> <span><em>Z</em>* = <em>Z</em> &minus; <span class="sym">&sigma;</span></span></div>
+        <div><strong>Segon període:</strong> <span>Li, Be, B, C, N, O, F, Ne</span></div>
+        <div><strong>Fòsfor (P):</strong> <span><em>Z</em> = 15 &rArr; [Ne] 3s<sup>2</sup> 3p<sup>3</sup></span></div>
+        <div><strong>Calci (Ca):</strong> <span><em>Z</em> = 20 &rArr; [Ar] 4s<sup>2</sup></span></div>
+      </div>
+
+      <!-- EXERCICI 1 -->
+      <div class="section-title">Exercici 1 — Variació de la càrrega nuclear efectiva (Z*)</div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 1 (1 punt)</strong> Explica la variació de la càrrega nuclear efectiva (<em>Z</em>*) al llarg d'un període i al llarg d'un grup.</p>
+      </div>
+
+      <div class="step-note">La càrrega nuclear efectiva és la càrrega positiva neta que experimenta un electró de la capa de valència, tenint en compte l'apantallament (<span class="sym">&sigma;</span>) dels electrons interns:</div>
+      <div class="math-line"><span><em>Z</em>* = <em>Z</em> &minus; <span class="sym">&sigma;</span></span></div>
+
+      <div class="step-note"><strong>1. Al llarg d'un període (d'esquerra a dreta):</strong></div>
+      <div class="math-line">En avançar cap a la dreta en un mateix període, el nombre atòmic <em>Z</em> augmenta en 1 unitat per a cada element. Els electrons que s'afegeixen entren a la <strong>mateixa capa de valència</strong>, de manera que s'apantallen molt poc entre si (<span class="sym">&sigma;</span> augmenta molt menys que <em>Z</em>).</div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>En un període: <em>Z</em>* augmenta d'esquerra a dreta.</span></div>
+      </div>
+
+      <div class="step-note"><strong>2. Al llarg d'un grup (de dalt a baix):</strong></div>
+      <div class="math-line">En baixar en un grup, augmenta <em>Z</em> però també s'afegeixen capes electròniques internes completes que incrementen l'efecte d'apantallament (<span class="sym">&sigma;</span>) gairebé en la mateixa proporció. Per tant, la càrrega nuclear efectiva sobre els electrons de valència varia molt poc (augmenta molt lleugerament en baixar, o es considera pràcticament constant).</div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>En un grup: <em>Z</em>* es manté pràcticament constant (creix molt lleugerament).</span></div>
+      </div>
+
+      <!-- EXERCICI 2 -->
+      <div class="section-title">Exercici 2 — Radi atòmic i radi iònic</div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 2</strong> Un laboratori analitza un element desconegut <em>X</em> de <em>Z</em> &lt; 20. S'observa que el seu electró diferenciador presenta els següents nombres quàntics: (<em>n</em> = 3, <em>l</em> = 1, <em>m<sub>l</sub></em> = 0, <em>m<sub>s</sub></em> = +1/2). Si considerem la variació del radi atòmic i iònic al llarg de la taula periòdica, quina de les següents afirmacions descriu millor les dimensions de les espècies químiques relacionades amb aquest element? (Justifica cada apartat.)</p>
+        <p>a) El radi atòmic de <em>X</em> és superior al de l'element amb nombres quàntics (3, 0, 0, +1/2) per estar més a la dreta.<br>
+        b) El radi de l'anió <em>X</em><sup>&minus;</sup> és major que el del seu àtom neutre <em>X</em>, i aquest és menor que el del catió <em>X</em><sup>+</sup>.<br>
+        c) El radi de l'àtom neutre <em>X</em> és major que el del seu catió <em>X</em><sup>+</sup>, però menor que el de l'anió <em>X</em><sup>&minus;</sup>.<br>
+        d) L'espècie isoelectrònica Ar té un radi menor que el catió K<sup>+</sup>, ja que el potassi té una càrrega nuclear superior.</p>
+      </div>
+
+      <div class="step-note">Identifiquem primer l'element <em>X</em> a partir del seu electró diferenciador (<em>n</em> = 3, <em>l</em> = 1, <em>m<sub>l</sub></em> = 0, <em>m<sub>s</sub></em> = +1/2):</div>
+      <div class="math-line"><span>Es troba a la subcapa 3p (<em>m<sub>l</sub></em> = &minus;1, 0, +1). Seguint la regla de Hund, el segon electró 3p té <em>m<sub>l</sub></em> = 0 i <em>m<sub>s</sub></em> = +1/2 &rArr; configuració 3s<sup>2</sup> 3p<sup>2</sup> &rArr; Silici (Si, <em>Z</em> = 14).</span></div>
+
+      <div class="step-note"><strong>Anàlisi de cada afirmació:</strong></div>
+      <div class="math-line"><span><strong>a) Falsa.</strong> L'element amb electró diferenciador (3, 0, 0, +1/2) és el sodi (Na, 3s<sup>1</sup>, <em>Z</em> = 11). Com que <em>X</em> (Si) està més a la dreta en el mateix període, té una <em>Z</em>* major, atrau més fortament els electrons de valència i el seu radi atòmic és <strong>menor</strong>, no superior.</span></div>
+      <div class="math-line"><span><strong>b) Falsa.</strong> Si bé l'anió <em>X</em><sup>&minus;</sup> és més gran que l'àtom neutre <em>X</em>, el catió <em>X</em><sup>+</sup> ha perdut un electró (disminueix la repulsió electrònica i augmenta <em>Z</em>*), per tant <em>X</em><sup>+</sup> és més petit que <em>X</em> (no major).</span></div>
+      <div class="math-line"><span><strong>c) Vertadera.</strong> En guanyar un electró per formar l'anió <em>X</em><sup>&minus;</sup>, augmenta la repulsió electró-electró i el núvol electrònic s'expandeix (<em>r</em>(<em>X</em><sup>&minus;</sup>) &gt; <em>r</em>(<em>X</em>)). En perdre un electró per formar el catió <em>X</em><sup>+</sup>, disminueix la repulsió i el nucli atrau amb més força els electrons restants (<em>r</em>(<em>X</em><sup>+</sup>) &lt; <em>r</em>(<em>X</em>)).</span></div>
+      <div class="math-line"><span><strong>d) Falsa.</strong> Ar (<em>Z</em> = 18) i K<sup>+</sup> (<em>Z</em> = 19) són isoelectrònics (tots dos tenen 18 e<sup>&minus;</sup>). Com que el K<sup>+</sup> té una càrrega nuclear major, atrau els 18 electrons amb més força i el seu radi és <strong>menor</strong> que el de l'Ar (no major).</span></div>
+
+      <div class="result-wrapper">
+        <div class="result-box"><span>Afirmació correcta: c) &nbsp;&nbsp;<em>r</em>(<em>X</em><sup>+</sup>) &lt; <em>r</em>(<em>X</em>) &lt; <em>r</em>(<em>X</em><sup>&minus;</sup>)</span></div>
+      </div>
+
+      <!-- EXERCICI 3 -->
+      <div class="section-title">Exercici 3 — Energies d'ionització del segon període</div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 3</strong> Per error ens trobem desordenades les energies d'ionització dels elements del segon període en eV: 9,3 eV; 21,5 eV; 11,3 eV; 13,6 eV; 5,4 eV; 14,5 eV; 8,3 eV; 17,4 eV. Assigna una energia d'ionització a cada element i raona la resposta.</p>
+      </div>
+
+      <div class="step-note">En general, al llarg d'un període l'energia d'ionització (<em>EI</em>) augmenta d'esquerra a dreta perquè augmenta <em>Z</em>* i disminueix el radi atòmic. Tot això presenta <strong>dues excepcions</strong> conegudes:</div>
+      <div class="math-line"><span>1. <strong>B &lt; Be</strong>: El bor (2s<sup>2</sup> 2p<sup>1</sup>) perd un electró 2p que està més apantallat i a més energia que els 2s<sup>2</sup> del beril·li (subcapa plena molt estable). Per tant, <em>EI</em>(B) = 8,3 eV &lt; <em>EI</em>(Be) = 9,3 eV.</span></div>
+      <div class="math-line"><span>2. <strong>O &lt; N</strong>: El nitrogen (2p<sup>3</sup>) té una subcapa 2p semioberta (màxima estabilitat segons Hund), mentre que l'oxigen (2p<sup>4</sup>) té un electró aparellat que experimenta repulsió extra i és més fàcil d'arrencar. Per tant, <em>EI</em>(O) = 13,6 eV &lt; <em>EI</em>(N) = 14,5 eV.</span></div>
+
+      <table class="sol-table">
+        <thead>
+          <tr>
+            <th>Element</th>
+            <th>Li (<em>Z</em>=3)</th>
+            <th>Be (<em>Z</em>=4)</th>
+            <th>B (<em>Z</em>=5)</th>
+            <th>C (<em>Z</em>=6)</th>
+            <th>N (<em>Z</em>=7)</th>
+            <th>O (<em>Z</em>=8)</th>
+            <th>F (<em>Z</em>=9)</th>
+            <th>Ne (<em>Z</em>=10)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong><em>EI</em><sub>1</sub> (eV)</strong></td>
+            <td>5,4</td>
+            <td class="red-highlight">9,3</td>
+            <td class="red-highlight">8,3</td>
+            <td>11,3</td>
+            <td class="red-highlight">14,5</td>
+            <td class="red-highlight">13,6</td>
+            <td>17,4</td>
+            <td>21,5</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="result-wrapper">
+        <div class="result-box"><span>Li: 5,4 | Be: 9,3 | B: 8,3 | C: 11,3 | N: 14,5 | O: 13,6 | F: 17,4 | Ne: 21,5 eV</span></div>
+      </div>
+
+      <!-- EXERCICI 4 -->
+      <div class="section-title">Exercici 4 — Energies d'ionització successives del Ca</div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 4</strong> En determinar les energies d'ionització successives del Ca s'obtenen els següents valors: <em>EI</em><sub>1</sub> = 738 kJ/mol, <em>EI</em><sub>2</sub> = 1451 kJ/mol, <em>EI</em><sub>3</sub> = 7733 kJ/mol i <em>EI</em><sub>4</sub> = 10 540 kJ/mol. Explica:</p>
+        <p>1. Per què augmenten les successives energies d'ionització?<br>
+        2. Hi ha un salt energètic molt gran entre dues energies d'ionització successives; identifica entre quines és i explica'n la raó.</p>
+      </div>
+
+      <div class="step-note"><strong>1. Per què augmenten les successives energies d'ionització?</strong></div>
+      <div class="math-line">Cada vegada que s'arrenca un electró, el nombre de protons del nucli (<em>Z</em>) es manté constant, però disminueix el nombre d'electrons. En conseqüència, disminueix la repulsió electrònica i augmenta la càrrega positiva neta del catió (i la <em>Z</em>* sobre els electrons restants), de manera que el nucli els reté amb molta més força i cal aportar cada vegada més energia.</div>
+
+      <div class="step-note"><strong>2. Salt energètic molt gran:</strong></div>
+      <div class="math-line"><span>Configuració electrònica del calci (Ca, <em>Z</em> = 20): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup> 4s<sup>2</sup>.</span></div>
+      <div class="math-line"><span>Les dues primeres ionitzacions (<em>EI</em><sub>1</sub> i <em>EI</em><sub>2</sub>) corresponen a arrencar els 2 electrons de valència (4s<sup>2</sup>). Un cop perduts, el catió Ca<sup>2+</sup> assoleix configuració estable de gas noble ([Ar]). Arrencar un tercer electró (<em>EI</em><sub>3</sub>) implica trencar aquesta capa interna completa (3p<sup>6</sup>), molt més propera al nucli i molt més estable.</span></div>
+
+      <div class="result-wrapper">
+        <div class="result-box"><span>El salt es produeix entre EI<sub>2</sub> (1451 kJ/mol) i EI<sub>3</sub> (7733 kJ/mol).</span></div>
+      </div>
+
+      <!-- EXERCICI 5 -->
+      <div class="section-title">Exercici 5 — Comparació d'afinitat electrònica</div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 5</strong> Dels següents parells d'elements, digues quin té major afinitat electrònica i per què:</p>
+        <p>1. N i O &nbsp;&nbsp;|&nbsp;&nbsp; 2. Si i Ge &nbsp;&nbsp;|&nbsp;&nbsp; 3. Na i Mg</p>
+      </div>
+
+      <div class="step-note">Entenem per major afinitat electrònica (en valor absolut) una major tendència/energia alliberada en captar un electró:</div>
+
+      <div class="step-note"><strong>1. Entre N i O:</strong></div>
+      <div class="math-line"><span>Tots dos són del segon període. L'oxigen (O, <em>Z</em> = 8) té una <em>Z</em>* major i un radi menor que el nitrogen (N, <em>Z</em> = 7). A més, el nitrogen té la subcapa 2p<sup>3</sup> semioberta (estabilitat extra) i no té tendència a captar un electró.</span></div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>Major afinitat electrònica: O &gt; N</span></div>
+      </div>
+
+      <div class="step-note"><strong>2. Entre Si i Ge:</strong></div>
+      <div class="math-line"><span>Tots dos són del grup 14. El silici (Si) està en un període superior (<em>n</em> = 3) respecte al germani (Ge, <em>n</em> = 4). Com que el Si té un radi atòmic menor, el nucli atrau amb més força un electró entrant.</span></div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>Major afinitat electrònica: Si &gt; Ge</span></div>
+      </div>
+
+      <div class="step-note"><strong>3. Entre Na i Mg:</strong></div>
+      <div class="math-line"><span>El magnesi (Mg) té la subcapa 3s<sup>2</sup> completament plena (molt estable); afegir un electró implicaria posar-lo a una subcapa superior 3p, procés energèticament desfavorable. El sodi (Na, 3s<sup>1</sup>) pot acceptar un electró per completar la subcapa 3s<sup>2</sup>.</span></div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>Major afinitat electrònica: Na &gt; Mg</span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomLabel = document.getElementById('zoomLabel');
+    const btnWhite = document.getElementById('btnWhite');
+    const btnGrid = document.getElementById('btnGrid');
+
+    function updateZoom() {
+      page.style.transform = `scale(${currentZoom})`;
+      zoomLabel.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      updateZoom();
+    }
+
+    function fitWidth() {
+      const availableWidth = window.innerWidth - 40;
+      const pageWidth = page.offsetWidth;
+      currentZoom = Math.min(2.0, Math.max(0.4, availableWidth / pageWidth));
+      updateZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availableHeight = window.innerHeight - toolbarHeight - 60;
+      const pageHeight = page.offsetHeight;
+      currentZoom = Math.min(2.0, Math.max(0.4, availableHeight / pageHeight));
+      updateZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+  </script>
+</body>
+</html>
