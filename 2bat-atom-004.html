@@ -1,0 +1,469 @@
+<!-- Fitxer: 2bat-atom-004.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-atom-004.html — Exercici 4: Configuracions electròniques</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Fraccions rectes */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.9em;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid #1a4388;
+      border-radius: 0;
+      padding: 0 3px;
+      line-height: 1.1;
+    }
+    .frac .den {
+      padding: 0 3px;
+      line-height: 1.1;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 4 — Configuracions electròniques</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 4 (2 punts)</strong> Raona si les configuracions electròniques següents corresponen a un estat fonamental, excitat o no són possibles. En els casos d'estats fonamentals o excitats, indica a quin àtom corresponen:</p>
+        <p>a) 1s<sup>2</sup> 2s<sup>1</sup> 2p<sup>1</sup></p>
+        <p>b) 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>1</sup> 2d<sup>1</sup></p>
+        <p>c) 1p<sup>1</sup></p>
+        <p>d) 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup></p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>Restricció quàntica:</strong> 0 <span class="sym">&le;</span> <em>l</em> <span class="sym">&le;</span> <em>n</em> <span class="sym">&minus;</span> 1</span></div>
+        <div><span><strong>Subcapes:</strong> <em>s</em> (<em>l</em>=0), <em>p</em> (<em>l</em>=1), <em>d</em> (<em>l</em>=2)</span></div>
+        <div><span><strong>Àtoms neutres:</strong> n<sup>re</sup> electrons = <em>Z</em></span></div>
+      </div>
+
+      <!-- Apartat a -->
+      <div class="section-title">a) 1s<sup>2</sup> 2s<sup>1</sup> 2p<sup>1</sup></div>
+
+      <div class="step-note">Tots els orbitals indicats (1s, 2s i 2p) existeixen i no se supera la capacitat màxima de cap subcapa. Per tant, la configuració <strong>és possible</strong>.</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Nombre total d'electrons: 2 + 1 + 1 = 4 electrons <span class="sym">&rArr;</span> <em>Z</em> = 4 (<strong>beril·li, Be</strong>)</span>
+      </div>
+
+      <div class="step-note">Segons el principi d'Aufbau (mínima energia), l'orbital 2s (menor energia) s'ha d'omplir completament (2s<sup>2</sup>) abans d'ocupar el 2p. La configuració fonamental del beril·li seria <strong>1s<sup>2</sup> 2s<sup>2</sup></strong>. Com que un electró de 2s ha saltat al nivell 2p, es troba en un <strong>estat excitat</strong>.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Estat excitat &mdash; Beril·li (Be, <em>Z</em> = 4).</div>
+      </div>
+
+      <!-- Apartat b -->
+      <div class="section-title">b) 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>1</sup> 2d<sup>1</sup></div>
+
+      <div class="step-note">Comprovem si l'orbital <span class="highlight-red">2d</span> està permès segons els nombres quàntics:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Per a <em>n</em> = 2, el nombre quàntic secundari <em>l</em> només pot prendre valors de 0 a <em>n</em> <span class="sym">&minus;</span> 1: <em>l</em> = 0 (2s) i <em>l</em> = 1 (2p).</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Un orbital <strong>d</strong> requereix <em>l</em> = 2, la qual cosa <span class="highlight-red">no és possible</span> per a <em>n</em> = 2 (els orbitals d comencen a partir de <em>n</em> = 3).</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">No és possible (l'orbital 2d no existeix).</div>
+      </div>
+
+      <!-- Apartat c -->
+      <div class="section-title">c) 1p<sup>1</sup></div>
+
+      <div class="step-note">Comprovem si l'orbital <span class="highlight-red">1p</span> està permès segons els nombres quàntics:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Per a <em>n</em> = 1, l'únic valor permès de <em>l</em> és <em>l</em> = 0 (orbital 1s), ja que 0 <span class="sym">&le;</span> <em>l</em> <span class="sym">&le;</span> <em>n</em> <span class="sym">&minus;</span> 1.</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Un orbital <strong>p</strong> requereix <em>l</em> = 1, la qual cosa <span class="highlight-red">no és possible</span> per a <em>n</em> = 1 (els orbitals p comencen a partir de <em>n</em> = 2).</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">No és possible (l'orbital 1p no existeix).</div>
+      </div>
+
+      <!-- Apartat d -->
+      <div class="section-title">d) 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup></div>
+
+      <div class="step-note">Tots els orbitals existeixen i respecten l'ordre creixent d'energia establert pel principi d'Aufbau (1s &lt; 2s &lt; 2p), amb totes les subcapes completes i respectant el principi d'exclusió de Pauli.</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Nombre total d'electrons: 2 + 2 + 6 = 10 electrons <span class="sym">&rArr;</span> <em>Z</em> = 10 (<strong>neó, Ne</strong>)</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Estat fonamental &mdash; Neó (Ne, <em>Z</em> = 10).</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
