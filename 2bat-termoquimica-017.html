@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercici 17 — Termodinàmica química: energia de Gibbs i entropia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Barra de controls superior (OBLIGATORI) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+      border-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor pare del full A4 */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.15s ease-out;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Paper quadriculat 5mm */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      background-position: 0 0;
+    }
+
+    /* Símbols grecs i matemàtics compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+
+    sup {
+      top: -0.45em;
+    }
+
+    sub {
+      bottom: -0.25em;
+    }
+
+    /* Fraccions HTML/CSS amb línia recta */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+
+    .frac .num {
+      border-bottom: 1.5px solid #1a4388;
+      border-radius: 0;
+      padding: 0 4px 1px 4px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .frac .den {
+      padding: 1px 4px 0 4px;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* Encapçalament */
+    .header-box {
+      margin-bottom: 12px;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      margin: 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.3;
+    }
+
+    /* Caixa d'enunciat (OBLIGATORI) */
+    .enunciat {
+      font-size: 11.5pt;
+      line-height: 1.5;
+      color: #2b2b2b;
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    .enunciat ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .enunciat li {
+      margin-bottom: 3px;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 14px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-box-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #1a4388;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 18px;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0;
+      line-height: 1.5;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 6px 0 6px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Destacats en vermell */
+    .red-accent {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Requadres de resultat final (OBLIGATORI) */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background-color: #ffffff;
+        margin: 0;
+        padding: 0;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        background-position: 0 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .viewer-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent !important;
+        background-image: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de controls superior -->
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)" title="Allunya">−</button>
+      <span class="zoom-label" id="zoom-val">100%</span>
+      <button onclick="changeZoom(0.1)" title="Apropa">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimeix / Desa PDF</button>
+    </div>
+  </div>
+
+  <!-- Contenidor pare del full -->
+  <div class="viewer-wrapper" id="viewer">
+    <div class="page-a4" id="page">
+
+      <div class="header-box">
+        <h1>Exercici 17 — Termodinàmica química: energia de Gibbs i entropia</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 17 (2 punts)</strong> Indica, justificant-ho, si les següents proposicions són certes o falses:</p>
+        <ul>
+          <li>a) En un procés reversible, la variació d’energia lliure de Gibbs sempre és negativa.</li>
+          <li>b) Un procés amb la variació d’entalpia positiva i la variació d’entropia negativa mai no serà espontani.</li>
+          <li>c) Quan un gas es dissol en un líquid, la variació d’entropia és menor que zero.</li>
+          <li>d) L’entalpia de formació de l’aigua líquida és un procés en el qual es desprenen 285,8 kJ/mol; per tant, totes les entalpies de formació són exotèrmiques.</li>
+        </ul>
+      </div>
+
+      <div class="data-box">
+        <div class="data-box-title">Relacions fonamentals de termodinàmica (a <em>T</em> i <em>P</em> constants):</div>
+        <div class="data-grid">
+          <span><span class="sym">&Delta;</span><em>G</em> = <span class="sym">&Delta;</span><em>H</em> <span class="sym">&minus;</span> <em>T</em> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>S</em></span>
+          <span>Espontani: <span class="sym">&Delta;</span><em>G</em> &lt; 0</span>
+          <span>Reversible (equilibri): <span class="sym">&Delta;</span><em>G</em> = 0</span>
+          <span>No espontani: <span class="sym">&Delta;</span><em>G</em> &gt; 0</span>
+        </div>
+      </div>
+
+      <!-- Apartat a) -->
+      <div class="section-title">a) Variació d’energia lliure de Gibbs en un procés reversible</div>
+
+      <p class="step-note">
+        A temperatura i pressió constants, el criteri d’espontaneïtat i equilibri ve donat pel signe de la variació d’energia lliure de Gibbs (<span class="sym">&Delta;</span><em>G</em>):
+      </p>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>G</em> &lt; 0 <span class="sym">&rArr;</span> procés espontani (irreversible)</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>G</em> = 0 <span class="sym">&rArr;</span> procés reversible (en equilibri)</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>G</em> &gt; 0 <span class="sym">&rArr;</span> procés no espontani</span>
+      </div>
+
+      <p class="step-note">
+        Per tant, en un procés reversible (sistema en equilibri termodinàmic), <span class="sym">&Delta;</span><em>G</em> no és negativa, sinó igual a zero.
+      </p>
+
+      <div class="result-wrapper">
+        <div class="result-box">a) FALSA (<span class="sym">&Delta;</span><em>G</em> = 0 en un procés reversible)</div>
+      </div>
+
+      <!-- Apartat b) -->
+      <div class="section-title">b) Procés amb &Delta;H &gt; 0 i &Delta;S &lt; 0</div>
+
+      <p class="step-note">
+        A partir de l’equació de Gibbs-Helmholtz, <span class="sym">&Delta;</span><em>G</em> = <span class="sym">&Delta;</span><em>H</em> <span class="sym">&minus;</span> <em>T</em> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>S</em>, i tenint en compte que la temperatura absoluta <em>T</em> (en K) és sempre positiva (<em>T</em> &gt; 0), analitzem els signes:
+      </p>
+
+      <div class="math-line">
+        <span>Si <span class="sym">&Delta;</span><em>H</em> &gt; 0 &nbsp; i &nbsp; <span class="sym">&Delta;</span><em>S</em> &lt; 0 <span class="sym">&rArr;</span> <span class="sym">&minus;</span><em>T</em> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>S</em> &gt; 0</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>G</em> = (+) + (+) &gt; 0 &nbsp; <span class="red-accent">per a qualsevol temperatura <em>T</em></span></span>
+      </div>
+
+      <p class="step-note">
+        Com que <span class="sym">&Delta;</span><em>G</em> és sempre positiva independentment de la temperatura, el procés mai no serà espontani (en canvi, el procés invers sí que ho serà sempre).
+      </p>
+
+      <div class="result-wrapper">
+        <div class="result-box">b) CERTA (<span class="sym">&Delta;</span><em>G</em> &gt; 0 sempre, a qualsevol <em>T</em>)</div>
+      </div>
+
+      <!-- Apartat c) -->
+      <div class="section-title">c) Entropia en la dissolució d’un gas en un líquid</div>
+
+      <p class="step-note">
+        L’entropia (<em>S</em>) és una mesura del desordre o de la llibertat de moviment de les partícules d’un sistema. En estat gasós, les molècules es mouen lliurement i ocupen tot el volum disponible, presentant un desordre molt elevat.
+      </p>
+
+      <p class="step-note">
+        Quan el gas es dissol en un líquid, les seves molècules queden confinades dins de la fase líquida i més ordenades, la qual cosa redueix dràsticament la seva llibertat de moviment:
+      </p>
+
+      <div class="math-line">
+        <span><em>S</em><sub>dissolució</sub> &lt; <em>S</em><sub>gas</sub> <span class="sym">&rArr;</span> <span class="sym">&Delta;</span><em>S</em> = <em>S</em><sub>final</sub> <span class="sym">&minus;</span> <em>S</em><sub>inicial</sub> &lt; 0</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">c) CERTA (disminueix el desordre: <span class="sym">&Delta;</span><em>S</em> &lt; 0)</div>
+      </div>
+
+      <!-- Apartat d) -->
+      <div class="section-title">d) Signe de les entalpies estàndard de formació</div>
+
+      <p class="step-note">
+        Tot i que moltes reaccions de formació de compostos estables són exotèrmiques (<span class="sym">&Delta;</span><em>H</em><sup>&deg;</sup><sub>f</sub> &lt; 0), com la de l’aigua líquida (<span class="sym">&Delta;</span><em>H</em><sup>&deg;</sup><sub>f</sub> = <span class="sym">&minus;</span>285,8 kJ/mol), <strong>no totes ho són</strong>.
+      </p>
+
+      <p class="step-note">
+        Hi ha compostos la formació dels quals a partir dels elements en el seu estat estàndard és un procés endotèrmic (<span class="sym">&Delta;</span><em>H</em><sup>&deg;</sup><sub>f</sub> &gt; 0), és a dir, absorbeixen energia. Alguns contraexemples clars són:
+      </p>
+
+      <div class="math-line">
+        <span><span class="frac"><span class="num">1</span><span class="den">2</span></span> N<sub>2</sub>(g) + <span class="frac"><span class="num">1</span><span class="den">2</span></span> O<sub>2</sub>(g) <span class="sym">&rarr;</span> NO(g) &nbsp;&nbsp; (<span class="sym">&Delta;</span><em>H</em><sup>&deg;</sup><sub>f</sub> &gt; 0, endotèrmica)</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="frac"><span class="num">3</span><span class="den">2</span></span> O<sub>2</sub>(g) <span class="sym">&rarr;</span> O<sub>3</sub>(g) &nbsp;&nbsp; (<span class="sym">&Delta;</span><em>H</em><sup>&deg;</sup><sub>f</sub> &gt; 0, endotèrmica)</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">d) FALSA (existeixen reaccions de formació endotèrmiques, <span class="sym">&Delta;</span><em>H</em><sup>&deg;</sup><sub>f</sub> &gt; 0)</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1.0;
+
+    function setPaper(mode) {
+      const page = document.getElementById('page');
+      const btnWhite = document.getElementById('btn-white');
+      const btnGrid = document.getElementById('btn-grid');
+
+      if (mode === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom() {
+      const page = document.getElementById('page');
+      const zoomVal = document.getElementById('zoom-val');
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      applyZoom();
+    }
+
+    function fitWidth() {
+      const page = document.getElementById('page');
+      const viewer = document.getElementById('viewer');
+      const pageWidth = page.offsetWidth;
+      const availableWidth = viewer.clientWidth - 40;
+      currentZoom = Math.max(0.4, Math.min(1.5, availableWidth / pageWidth));
+      applyZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const page = document.getElementById('page');
+      const toolbar = document.querySelector('.toolbar');
+      const pageHeight = page.offsetHeight;
+      const availableHeight = window.innerHeight - (toolbar ? toolbar.offsetHeight : 0) - 60;
+      currentZoom = Math.max(0.4, Math.min(1.5, availableHeight / pageHeight));
+      applyZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

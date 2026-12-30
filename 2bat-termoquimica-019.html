@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercici 19 — Termodinàmica química i forces intermoleculars</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Barra de controls superior (OBLIGATORI) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+      border-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor pare del full A4 */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 vertical */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.15s ease-out;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Paper quadriculat 5mm */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      background-position: 0 0;
+    }
+
+    /* Símbols grecs i matemàtics compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+
+    sup {
+      top: -0.45em;
+    }
+
+    sub {
+      bottom: -0.25em;
+    }
+
+    /* Fraccions HTML/CSS amb línia recta */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+
+    .frac .num {
+      border-bottom: 1.5px solid #1a4388;
+      border-radius: 0;
+      padding: 0 4px 1px 4px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .frac .den {
+      padding: 1px 4px 0 4px;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* Encapçalament */
+    .header-box {
+      margin-bottom: 12px;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      margin: 0;
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.3;
+    }
+
+    /* Caixa d'enunciat (OBLIGATORI) */
+    .enunciat {
+      font-size: 11.5pt;
+      line-height: 1.5;
+      color: #2b2b2b;
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    .enunciat .reaction-line {
+      text-align: center;
+      margin: 6px 0;
+      font-weight: 700;
+    }
+
+    .enunciat ul {
+      margin: 4px 0 0 18px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .enunciat li {
+      margin-bottom: 2px;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 14px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .data-box-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: #1a4388;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 18px;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0;
+      line-height: 1.5;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 6px 0 6px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Destacats en vermell */
+    .red-accent {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Requadres de resultat final (OBLIGATORI) */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Esquema SVG */
+    .diagram-wrapper {
+      margin: 10px 0 8px 0;
+      display: flex;
+      justify-content: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background-color: #ffffff;
+        margin: 0;
+        padding: 0;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        background-position: 0 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .viewer-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        display: block !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent !important;
+        background-image: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de controls superior -->
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)" title="Allunya">−</button>
+      <span class="zoom-label" id="zoom-val">100%</span>
+      <button onclick="changeZoom(0.1)" title="Apropa">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimeix / Desa PDF</button>
+    </div>
+  </div>
+
+  <!-- Contenidor pare del full -->
+  <div class="viewer-wrapper" id="viewer">
+    <div class="page-a4" id="page">
+
+      <div class="header-box">
+        <h1>Exercici 19 — Termodinàmica química i forces intermoleculars</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 19 (2 punts)</strong> Considera la següent reacció química:</p>
+        <p class="reaction-line">
+          <span>Cl<sub>2</sub>(g) <span class="sym">&rarr;</span> 2 Cl(g)</span>
+        </p>
+        <p>Contesta, de manera raonada, les preguntes següents:</p>
+        <ul>
+          <li>a) Quin signe tindrà la variació d’entalpia d’aquesta reacció?</li>
+          <li>b) Quin signe tindrà la variació d’entropia d’aquesta reacció?</li>
+          <li>c) És cert que aquesta reacció és espontània a qualsevol temperatura?</li>
+          <li>d) Per quin motiu el Cl<sub>2</sub> és un gas a temperatura ambient mentre que el Br<sub>2</sub> és un líquid?</li>
+        </ul>
+      </div>
+
+      <div class="data-box">
+        <div class="data-box-title">Resum de conceptes i equacions clau:</div>
+        <div class="data-grid">
+          <span>Reacció: Cl<sub>2</sub>(g) <span class="sym">&rarr;</span> 2 Cl(g)</span>
+          <span>Energia lliure: <span class="sym">&Delta;</span><em>G</em> = <span class="sym">&Delta;</span><em>H</em> <span class="sym">&minus;</span> <em>T</em> <span class="sym">&middot;</span> <span class="sym">&Delta;</span><em>S</em></span>
+          <span>Trencar enllaç: procés endotèrmic</span>
+          <span>Espontani quan: <span class="sym">&Delta;</span><em>G</em> &lt; 0</span>
+        </div>
+      </div>
+
+      <!-- Apartat a) -->
+      <div class="section-title">a) Signe de la variació d’entalpia (&Delta;H)</div>
+
+      <p class="step-note">
+        En aquesta reacció es trenca l’enllaç covalent simple Cl<span class="sym">&minus;</span>Cl per formar dos àtoms lliures de clor en estat gasós, sense que es formi cap nou enllaç. Com que trencar un enllaç químic sempre requereix aportar energia al sistema, el procés és endotèrmic:
+      </p>
+
+      <div class="diagram-wrapper">
+        <svg width="360" height="72" viewBox="0 0 360 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trencament de l'enllaç covalent Cl-Cl">
+          <!-- Molècula Cl-Cl -->
+          <text x="58" y="42" fill="#1a4388" font-family="Kalam, Caveat, cursive" font-size="18" font-weight="700" text-anchor="middle">Cl</text>
+          <!-- Enllaç que es trenca (vermell) -->
+          <line x1="76" y1="36" x2="112" y2="36" stroke="#c92a2a" stroke-width="2.6" />
+          <line x1="90" y1="24" x2="98" y2="48" stroke="#c92a2a" stroke-width="1.6" stroke-dasharray="3,2" />
+          <text x="130" y="42" fill="#1a4388" font-family="Kalam, Caveat, cursive" font-size="18" font-weight="700" text-anchor="middle">Cl</text>
+
+          <!-- Fletxa de reacció (vermella) -->
+          <line x1="162" y1="36" x2="218" y2="36" stroke="#c92a2a" stroke-width="2.2" />
+          <polygon points="222,36 212,31 212,41" fill="#c92a2a" />
+
+          <!-- Dos àtoms lliures -->
+          <text x="256" y="42" fill="#1a4388" font-family="Kalam, Caveat, cursive" font-size="18" font-weight="700" text-anchor="middle">Cl</text>
+          <text x="282" y="42" fill="#1a4388" font-family="Kalam, Caveat, cursive" font-size="16" text-anchor="middle">+</text>
+          <text x="308" y="42" fill="#1a4388" font-family="Kalam, Caveat, cursive" font-size="18" font-weight="700" text-anchor="middle">Cl</text>
+
+          <!-- Etiqueta -->
+          <text x="94" y="62" fill="#c92a2a" font-family="Kalam, Caveat, cursive" font-size="12.5" text-anchor="middle">es trenca (absorbeix energia)</text>
+        </svg>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">a) <span class="sym">&Delta;</span><em>H</em> &gt; 0 (signe positiu, procés endotèrmic)</div>
+      </div>
+
+      <!-- Apartat b) -->
+      <div class="section-title">b) Signe de la variació d’entropia (&Delta;S)</div>
+
+      <p class="step-note">
+        L’entropia (<em>S</em>) mesura el grau de desordre d’un sistema. En aquesta reacció, totes les espècies són gasoses, però augmenta el nombre de mols de gas:
+      </p>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>n</em><sub>gas</sub> = <em>n</em><sub>productes</sub> <span class="sym">&minus;</span> <em>n</em><sub>reactius</sub> = 2 <span class="sym">&minus;</span> 1 = +1 mol &gt; 0</span>
+      </div>
+
+      <p class="step-note">
+        Passar d’una molècula a dos àtoms lliures incrementa el nombre de partícules independents i la seva llibertat de moviment, de manera que augmenta el desordre del sistema:
+      </p>
+
+      <div class="result-wrapper">
+        <div class="result-box">b) <span class="sym">&Delta;</span><em>S</em> &gt; 0 (signe positiu, augmenta el desordre)</div>
+      </div>
+
+      <!-- Apartat c) -->
+      <div class="section-title">c) Espontaneïtat de la reacció en funció de la temperatura</div>
+
+      <p class="step-note">
+        Estudiem el signe de la variació d’energia lliure de Gibbs (<span class="sym">&Delta;</span><em>G</em> = <span class="sym">&Delta;</span><em>H</em> <span class="sym">&minus;</span> <em>T</em><span class="sym">&middot;</span><span class="sym">&Delta;</span><em>S</em>) sabent que <span class="sym">&Delta;</span><em>H</em> &gt; 0 i <span class="sym">&Delta;</span><em>S</em> &gt; 0:
+      </p>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>G</em> = (+) <span class="sym">&minus;</span> <em>T</em><span class="sym">&middot;</span>(+)</span>
+      </div>
+
+      <p class="step-note">
+        El procés només serà espontani quan <span class="sym">&Delta;</span><em>G</em> &lt; 0, és a dir, quan el terme entròpic (<em>T</em><span class="sym">&middot;</span><span class="sym">&Delta;</span><em>S</em>) sigui més gran que el terme entàlpic (<span class="sym">&Delta;</span><em>H</em>):
+      </p>
+
+      <div class="math-line">
+        <span><em>T</em> &gt;</span>
+        <span class="frac"><span class="num"><span class="sym">&Delta;</span><em>H</em></span><span class="den"><span class="sym">&Delta;</span><em>S</em></span></span>
+        <span>&nbsp;&nbsp;<span class="sym">&rArr;</span>&nbsp;&nbsp; <span class="red-accent">només espontània a temperatures altes</span></span>
+      </div>
+
+      <p class="step-note">
+        A temperatures baixes, en canvi, <span class="sym">&Delta;</span><em>H</em> domina sobre <em>T</em><span class="sym">&middot;</span><span class="sym">&Delta;</span><em>S</em>, de manera que <span class="sym">&Delta;</span><em>G</em> &gt; 0 i la reacció no és espontània.
+      </p>
+
+      <div class="result-wrapper">
+        <div class="result-box">c) NO és cert (només és espontània a temperatures altes)</div>
+      </div>
+
+      <!-- Apartat d) -->
+      <div class="section-title">d) Estat d’agregació del Cl<sub>2</sub> i del Br<sub>2</sub> a temperatura ambient</div>
+
+      <p class="step-note">
+        Tant el Cl<sub>2</sub> com el Br<sub>2</sub> són molècules diatòmiques <strong>apolars</strong>, per la qual cosa les úniques forces intermoleculars que existeixen entre elles són les <strong>forces de dispersió de London</strong> (tipus de forces de Van der Waals).
+      </p>
+
+      <p class="step-note">
+        La intensitat de les forces de London augmenta amb la massa molar i la mida (polaritzabilitat) del núvol electrònic de la molècula:
+      </p>
+
+      <div class="math-line">
+        <span><em>M</em>(Br<sub>2</sub>) &gt; <em>M</em>(Cl<sub>2</sub>) &nbsp; (més electrons i núvol més polaritzable)</span>
+      </div>
+
+      <p class="step-note">
+        Per tant, les forces intermoleculars entre molècules de Br<sub>2</sub> són més intenses que entre molècules de Cl<sub>2</sub>. A temperatura ambient, aquesta atracció més forta manté les molècules de Br<sub>2</sub> unides en estat líquid, mentre que les de Cl<sub>2</sub> tenen prou energia tèrmica per superar-les i romandre en estat gasós.
+      </p>
+
+      <div class="result-wrapper">
+        <div class="result-box">d) El Br<sub>2</sub> té forces de London més intenses (major mida i polaritzabilitat)</div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1.0;
+
+    function setPaper(mode) {
+      const page = document.getElementById('page');
+      const btnWhite = document.getElementById('btn-white');
+      const btnGrid = document.getElementById('btn-grid');
+
+      if (mode === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom() {
+      const page = document.getElementById('page');
+      const zoomVal = document.getElementById('zoom-val');
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      applyZoom();
+    }
+
+    function fitWidth() {
+      const page = document.getElementById('page');
+      const viewer = document.getElementById('viewer');
+      const pageWidth = page.offsetWidth;
+      const availableWidth = viewer.clientWidth - 40;
+      currentZoom = Math.max(0.4, Math.min(1.5, availableWidth / pageWidth));
+      applyZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const page = document.getElementById('page');
+      const toolbar = document.querySelector('.toolbar');
+      const pageHeight = page.offsetHeight;
+      const availableHeight = window.innerHeight - (toolbar ? toolbar.offsetHeight : 0) - 60;
+      currentZoom = Math.max(0.4, Math.min(1.5, availableHeight / pageHeight));
+      applyZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
