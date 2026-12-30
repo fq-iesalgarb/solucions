@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Solucionari — Examen Models atòmics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* Barra de controls superior (OBLIGATORI) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-level {
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 44px;
+      text-align: center;
+    }
+
+    /* Contenidor pare del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      transform-origin: top center;
+      transition: transform 0.15s ease;
+    }
+
+    /* Paper quadriculat 5mm */
+    .page-a4.grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols grecs i matemàtics compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Encapçalament */
+    .header-box {
+      margin-bottom: 14px;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 6px;
+    }
+
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      line-height: 1.3;
+    }
+
+    /* Caixa d'enunciat (OBLIGATORI) */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin-bottom: 4px;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 4px 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes de pas */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 6px 0 4px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final (OBLIGATORI) */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Preguntes tipus test */
+    .test-item {
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed rgba(26, 67, 136, 0.25);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .test-q {
+      color: #2b2b2b;
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .test-ans {
+      color: #c92a2a;
+      font-weight: 700;
+      font-size: 12pt;
+    }
+
+    .test-expl {
+      color: #1a4388;
+      font-size: 11.5pt;
+      margin-left: 8px;
+    }
+
+    /* Fraccions rectes */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      border-radius: 0;
+      padding: 0 3px 1px 3px;
+      line-height: 1.1;
+    }
+    .frac .den {
+      padding: 1px 3px 0 3px;
+      line-height: 1.1;
+    }
+
+    .red-highlight {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Estils d'impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+        display: block;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        overflow: visible;
+        height: auto !important;
+        min-height: 0 !important;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btnWhite" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btnGrid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="changeZoom(-0.1)">Zoom &minus;</button>
+      <span class="zoom-level" id="zoomLabel">100%</span>
+      <button onclick="changeZoom(0.1)">Zoom +</button>
+    </div>
+    <div class="group">
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desar PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewerWrapper">
+    <div class="page-a4" id="page">
+
+      <div class="header-box">
+        <h1>Examen — Models atòmics i estructura de la matèria</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Criteris de qualificació:</strong> Cada pregunta correcta suma; cada dues preguntes incorrectes resten una de correcta. Cada pregunta tipus test val 0,35 punts (total test: 7,00 punts). Les dues darreres qüestions valen 1,50 punts cadascuna (total examen: 10,00 punts).</p>
+      </div>
+
+      <div class="data-box">
+        <div><strong>Const. de Planck:</strong> <span><em>h</em> = 6,63 <span class="sym">&middot;</span> 10<sup>&minus;34</sup> J<span class="sym">&middot;</span>s</span></div>
+        <div><strong>Nombres quàntics:</strong> <span><em>n</em> = 1, 2, 3&hellip; | <em>l</em> = 0 &hellip; <em>n</em>&minus;1</span></div>
+        <div><strong>Magnètic:</strong> <span><em>m<sub>l</sub></em> = &minus;<em>l</em> &hellip; 0 &hellip; +<em>l</em></span></div>
+        <div><strong>Espín:</strong> <span><em>m<sub>s</sub></em> = &plusmn;1/2</span></div>
+      </div>
+
+      <div class="section-title">Part I — Preguntes tipus test (7,00 punts)</div>
+
+      <div class="test-item">
+        <div class="test-q">1. Quin dels següents postulats del model de Dalton es considera incorrecte actualment?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: b)</span> (i també <em>a</em> en part pels isòtops, però el postulat clàssic més refutat és la indivisibilitat: l'àtom té protons, neutrons i electrons).</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">2. Quina observació de l'experiment de Rutherford (làmina d'or) va ser crucial per deduir l'existència del nucli atòmic?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: c)</span> Un petit percentatge de partícules <span class="sym">&alpha;</span> rebotaven o es desviaven en angles molt grans en xocar amb una zona central molt petita, densa i positiva.</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">3. El model de Rutherford era inestable segons la física clàssica perquè&hellip;</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: b)</span> Segons l'electromagnetisme clàssic, una càrrega accelerada (en moviment circular) emet energia contínuament i hauria de caure en espiral cap al nucli.</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">4. Un espectre d'emissió atòmic presenta:</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: 3)</span> Un conjunt de línies discretes corresponents a transicions electròniques entre nivells energètics quantitzats.</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">5. El primer postulat de Bohr diu que els electrons es mouen en òrbites estacionàries. Què implica el terme "estacionàries"?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: b)</span> Que mentre l'electró roman en aquesta òrbita permesa, no irradia energia.</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">6. Segons Bohr, l'emissió d'un fotó de llum es produeix quan un electró&hellip;</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: c)</span> Passa d'una òrbita d'energia superior (<em>E<sub>i</sub></em>) a una d'energia inferior (<em>E<sub>f</sub></em>), alliberant la diferència com un fotó (<span class="sym">&Delta;</span><em>E</em> = <em>h</em><span class="sym">&nu;</span>).</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">7. Les sèries espectrals (Lyman, Balmer, Paschen, etc.) en l'àtom d'hidrogen són una prova que l'energia dels electrons està:</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: a)</span> Quantitzada (només pot prendre certs valors discrets permesos).</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">8. Què és un fotó en el context de la llum?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: c)</span> Un paquet d'energia (quant) sense massa en repòs ni càrrega elèctrica.</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">9. En l'efecte fotoelèctric, els electrons poden ser expulsats d'un metall quan:</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: 2)</span> La freqüència de la radiació incident supera la freqüència llindar del metall (<span class="sym">&nu;</span> <span class="sym">&ge;</span> <span class="sym">&nu;</span><sub>0</sub>).</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">10. L'efecte fotoelèctric es va explicar assumint que la llum té naturalesa&hellip;</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: b)</span> Exclusivament de partícula (fotons que xoquen un a un amb els electrons).</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">11. Quina és la principal evidència experimental que confirma la naturalesa corpuscular de la llum (efecte fotoelèctric)?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: d)</span> Les opcions b) i c) són correctes: l'energia cinètica màxima depèn de la freqüència (no de la intensitat) i l'emissió és instantània.</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">12. Segons la hipòtesi de De Broglie, quina és la relació entre la longitud d'ona (<span class="sym">&lambda;</span>) d'una partícula i el seu moment lineal (<em>p</em>)?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: a)</span> <span><span class="sym">&lambda;</span> = <span class="frac"><span class="num"><em>h</em></span><span class="den"><em>p</em></span></span></span>.</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">13. L'aplicació de la hipòtesi de De Broglie va permetre a Bohr:</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: d)</span> Totes les anteriors (estabilitat, quantització del moment angular i condició d'ona estacionària: <span>2<span class="sym">&pi;</span><em>r</em> = <em>n</em><span class="sym">&lambda;</span></span>).</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">14. El principi d'incertesa de Heisenberg implica que:</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: c)</span> És impossible determinar simultàniament amb precisió la posició i el moment lineal d'una partícula (<span class="sym">&Delta;</span><em>x</em><span class="sym">&middot;</span><span class="sym">&Delta;</span><em>p</em> <span class="sym">&ge;</span> <em>h</em>/4<span class="sym">&pi;</span>).</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">15. Quina de les següents magnituds no es pot calcular de manera precisa en el model quàntic?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: b)</span> La trajectòria exacta de l'electró (se substitueix pel concepte de probabilitat).</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">16. Què representa la magnitud <span class="sym">&Psi;</span><sup>2</sup> (quadrat de la funció d'ona) en la mecànica quàntica?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: b)</span> La densitat de probabilitat de trobar l'electró en un punt de l'espai (orbital).</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">17. Quina informació proporciona el nombre quàntic principal (<em>n</em>)?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: c)</span> La mida de l'orbital i el nivell principal d'energia.</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">18. Si un electró es troba en un subnivell amb <em>l</em> = 2, a quin tipus d'orbital correspon?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: c)</span> Orbital <em>d</em> (<em>l</em> = 0: <em>s</em>, <em>l</em> = 1: <em>p</em>, <em>l</em> = 2: <em>d</em>, <em>l</em> = 3: <em>f</em>).</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">19. Quants valors pot prendre el nombre quàntic magnètic (<em>m<sub>l</sub></em>) quan <em>n</em> = 2 i <em>l</em> = 1?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: c)</span> 3 valors (&minus;1, 0, +1), que corresponen als 3 orbitals 2<em>p</em>.</div>
+      </div>
+
+      <div class="test-item">
+        <div class="test-q">20. Quants orbitals hi ha en un subnivell <em>f</em>?</div>
+        <div class="test-expl"><span class="test-ans">Resposta correcta: d)</span> 7 orbitals (<em>l</em> = 3 <span class="sym">&rArr;</span> 2<em>l</em> + 1 = 7 valors possibles de <em>m<sub>l</sub></em>).</div>
+      </div>
+
+      <div class="section-title">Part II — Qüestió 1 (1,50 punts)</div>
+
+      <div class="enunciat">
+        <p><strong>Qüestió 1 (1,5 punts)</strong> Contesta les següents preguntes sobre nombres quàntics:</p>
+        <p>a) El nombre quàntic principal d'un determinat electró és 3, el secundari és 1, el magnètic és 2 i el d'espín és +1/2. Quin error hi ha en aquesta descripció?<br>
+        b) Són possibles els següents nombres quàntics per als electrons d'un àtom: (3, 3, &minus;2, +1/2)?<br>
+        c) Escriu els nombres quàntics d'un electró situat en un orbital 4f.<br>
+        d) Escriu els quatre nombres quàntics corresponents a la configuració electrònica 5d<sup>4</sup>.<br>
+        e) Quants electrons caben en un orbital 4d? Per què?</p>
+      </div>
+
+      <div class="step-note"><strong>a) Error en la combinació (3, 1, 2, +1/2):</strong></div>
+      <div class="math-line">Si <em>l</em> = 1, el nombre quàntic magnètic <em>m<sub>l</sub></em> només pot prendre valors entre &minus;<em>l</em> i +<em>l</em>, és a dir: &minus;1, 0, +1.</div>
+      <div class="result-wrapper">
+        <div class="result-box">L'error és m<sub>l</sub> = 2 (no pot ser superior a l = 1).</div>
+      </div>
+
+      <div class="step-note"><strong>b) Possibilitat de (3, 3, &minus;2, +1/2):</strong></div>
+      <div class="math-line">El nombre quàntic secundari <em>l</em> només pot prendre valors enters des de 0 fins a <em>n</em> &minus; 1. Per a <em>n</em> = 3, els valors permesos de <em>l</em> són 0, 1 i 2.</div>
+      <div class="result-wrapper">
+        <div class="result-box">No són possibles, perquè l no pot ser igual a n (l = 3).</div>
+      </div>
+
+      <div class="step-note"><strong>c) Nombres quàntics d'un electró en un orbital 4f:</strong></div>
+      <div class="math-line">Capa 4 <span class="sym">&rArr;</span> <em>n</em> = 4. Subnivell <em>f</em> <span class="sym">&rArr;</span> <em>l</em> = 3.</div>
+      <div class="math-line">Per tant, <em>m<sub>l</sub></em> pot ser qualsevol valor entre &minus;3 i +3 (&minus;3, &minus;2, &minus;1, 0, +1, +2, +3), i <em>m<sub>s</sub></em> pot ser +1/2 o &minus;1/2.</div>
+      <div class="result-wrapper">
+        <div class="result-box">Per exemple: (4, 3, 0, +1/2) &nbsp;(amb m<sub>l</sub> &isin; {&minus;3&hellip;+3} i m<sub>s</sub> = &plusmn;1/2).</div>
+      </div>
+
+      <div class="step-note"><strong>d) Quatre nombres quàntics de l'electró diferenciador en 5d<sup>4</sup>:</strong></div>
+      <div class="math-line">Capa 5 <span class="sym">&rArr;</span> <em>n</em> = 5. Subnivell <em>d</em> <span class="sym">&rArr;</span> <em>l</em> = 2.</div>
+      <div class="math-line">Hi ha 5 orbitals <em>d</em> (<em>m<sub>l</sub></em> = &minus;2, &minus;1, 0, +1, +2). Seguint la regla de Hund (màxima multiplicitat), els 4 primers electrons s'ubiquen desaparellats als orbitals &minus;2, &minus;1, 0 i +1 amb espín paral·lel.</div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>Electró 5d<sup>4</sup>: (5, 2, +1, +1/2)</span></div>
+      </div>
+
+      <div class="step-note"><strong>e) Electrons en un orbital 4d:</strong></div>
+      <div class="math-line">Cal distingir entre <em>subnivell</em> 4d (que té 5 orbitals i admet fins a 10 electrons) i <em>un sol orbital</em> 4d. Segons el principi d'exclusió de Pauli, en un mateix orbital no hi pot haver dos electrons amb els quatre nombres quàntics iguals.</div>
+      <div class="result-wrapper">
+        <div class="result-box">Caben màxim 2 electrons (amb espins oposats: +1/2 i &minus;1/2).</div>
+      </div>
+
+      <div class="section-title">Part III — Qüestió 2 (1,50 punts)</div>
+
+      <div class="enunciat">
+        <p><strong>Qüestió 2 (1,5 punts)</strong> Donades les següents configuracions electròniques, indica quines són correctes, quines corresponen a un àtom en el seu estat fonamental i quines a un àtom excitat:<br>
+        Na: 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>2</sup> 3d<sup>1</sup> &nbsp;|&nbsp; O: 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>4</sup> &nbsp;|&nbsp; Al: 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 2s<sup>2</sup> 3f<sup>1</sup> &nbsp;|&nbsp; Si: 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>1</sup> 4f<sup>1</sup><br>
+        Escriu la configuració electrònica en estat fonamental dels ions i àtoms: Zn<sup>2+</sup> i Ag.</p>
+      </div>
+
+      <div class="step-note"><strong>1. Anàlisi de les configuracions proposades:</strong></div>
+      <div class="math-line"><span><span class="red-highlight">Na</span> (<em>Z</em> = 11): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>2</sup> 3d<sup>1</sup> &nbsp;<span class="sym">&rArr;</span> Suma 7 electrons (no 11). <strong>Incorrecta</strong> (falta omplir 2p i 4 electrons més).</span></div>
+      <div class="math-line"><span><span class="red-highlight">O</span> (<em>Z</em> = 8): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>4</sup> &nbsp;<span class="sym">&rArr;</span> Suma 8 electrons i segueix el principi d'Aufbau. <strong>Correcta (estat fonamental)</strong>.</span></div>
+      <div class="math-line"><span><span class="red-highlight">Al</span> (<em>Z</em> = 13): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 2s<sup>2</sup> 3f<sup>1</sup> &nbsp;<span class="sym">&rArr;</span> Repeteix 2s<sup>2</sup> i el subnivell 3f no existeix (<em>l</em> ha de ser &le; 2 per a <em>n</em> = 3). <strong>Incorrecta</strong>.</span></div>
+      <div class="math-line"><span><span class="red-highlight">Si</span> (<em>Z</em> = 14): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>1</sup> 4f<sup>1</sup> &nbsp;<span class="sym">&rArr;</span> Suma 14 electrons i els orbitals existeixen, però un electró 3p ha saltat a 4f. <strong>Correcta (estat excitat)</strong>.</span></div>
+
+      <div class="step-note"><strong>2. Configuracions electròniques en estat fonamental de Zn<sup>2+</sup> i Ag:</strong></div>
+      <div class="math-line"><span>Zn (<em>Z</em> = 30): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup> 4s<sup>2</sup> 3d<sup>10</sup>. En perdre 2 electrons per formar Zn<sup>2+</sup>, surten primer els del nivell més extern (4s).</span></div>
+      <div class="math-line"><span>Ag (<em>Z</em> = 47): Presenta una excepció a la regla de Moeller per aconseguir més estabilitat amb la subcapa 4d completament plena (en lloc de 5s<sup>2</sup> 4d<sup>9</sup>, passa a 5s<sup>1</sup> 4d<sup>10</sup>).</span></div>
+
+      <div class="result-wrapper">
+        <div class="result-box"><span>Zn<sup>2+</sup> (28 e<sup>&minus;</sup>): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup> 3d<sup>10</sup></span></div>
+      </div>
+      <div class="result-wrapper">
+        <div class="result-box"><span>Ag (47 e<sup>&minus;</sup>): 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>6</sup> 4s<sup>2</sup> 3d<sup>10</sup> 4p<sup>6</sup> 5s<sup>1</sup> 4d<sup>10</sup></span></div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomLabel = document.getElementById('zoomLabel');
+    const btnWhite = document.getElementById('btnWhite');
+    const btnGrid = document.getElementById('btnGrid');
+
+    function updateZoom() {
+      page.style.transform = `scale(${currentZoom})`;
+      zoomLabel.textContent = `${Math.round(currentZoom * 100)}%`;
+    }
+
+    function changeZoom(delta) {
+      currentZoom = Math.min(2.0, Math.max(0.4, currentZoom + delta));
+      updateZoom();
+    }
+
+    function fitWidth() {
+      const availableWidth = window.innerWidth - 40;
+      const pageWidth = page.offsetWidth;
+      currentZoom = Math.min(2.0, Math.max(0.4, availableWidth / pageWidth));
+      updateZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availableHeight = window.innerHeight - toolbarHeight - 60;
+      const pageHeight = page.offsetHeight;
+      currentZoom = Math.min(2.0, Math.max(0.4, availableHeight / pageHeight));
+      updateZoom();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+  </script>
+</body>
+</html>
