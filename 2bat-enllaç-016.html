@@ -1,0 +1,511 @@
+<!-- Fitxer: 2bat-enllaç-016.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-enllaç-016.html — Exercici 16: Estructures de Lewis, geometria, polaritat i forces intermoleculars (CO₂ i H₂O)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Diagrames SVG */
+    .diagram-wrapper {
+      margin: 12px 0 14px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 16 — Geometria, polaritat i estat d'agregació (CO<sub>2</sub> i H<sub>2</sub>O)</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 16 (2 punts)</strong> Donades les molècules de CO<sub>2</sub> i H<sub>2</sub>O:</p>
+        <p>a) Dibuixa les seves estructures de Lewis i indica'n la geometria molecular segons la teoria TRPECV.</p>
+        <p>b) Justifica la polaritat de cada molècula.</p>
+        <p>c) Explica per què el CO<sub>2</sub> és un gas a temperatura ambient mentre que l'H<sub>2</sub>O és un líquid.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>Carboni (C):</strong> <em>Z</em> = 6 (4 e<sup><span class="sym">&minus;</span></sup> valència)</span></div>
+        <div><span><strong>Oxigen (O):</strong> <em>Z</em> = 8 (6 e<sup><span class="sym">&minus;</span></sup> valència)</span></div>
+        <div><span><strong>Hidrogen (H):</strong> <em>Z</em> = 1 (1 e<sup><span class="sym">&minus;</span></sup> valència)</span></div>
+        <div><span><strong>Electrons totals:</strong> CO<sub>2</sub> = 16 e<sup><span class="sym">&minus;</span></sup> &nbsp;|&nbsp; H<sub>2</sub>O = 8 e<sup><span class="sym">&minus;</span></sup></span></div>
+      </div>
+
+      <!-- Apartat a -->
+      <div class="section-title">a) Estructures de Lewis i geometria molecular (TRPECV)</div>
+
+      <div class="step-note">Comptem els electrons de valència totals per construir cada estructura de Lewis i apliquem la teoria de la repulsió de parells electrònics de la capa de valència (<strong>TRPECV</strong>):</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>CO<sub>2</sub> (diòxid de carboni):</strong> 4 (C) + 2 &middot; 6 (O) = <strong>16 electrons</strong> (8 parells). L'àtom central de carboni forma <strong>2 dobles enllaços C=O</strong> amb els oxígens i no té cap parell solitari (notació <strong>AX<sub>2</sub></strong>). Per minimitzar la repulsió entre les dues regions d'alta densitat electrònica, la molècula adopta una geometria <strong>lineal</strong> amb un angle O=C=O de <strong>180&deg;</strong>.</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>H<sub>2</sub>O (aigua):</strong> 6 (O) + 2 &middot; 1 (H) = <strong>8 electrons</strong> (4 parells). L'àtom central d'oxigen forma <strong>2 enllaços simples O&ndash;H</strong> i conserva <strong>2 parells d'electrons solitaris</strong> (notació <strong>AX<sub>2</sub>E<sub>2</sub></strong>). La distribució electrònica és tetraèdrica, però com que els dos parells solitaris exerceixen una repulsió més intensa que els enllaçants, l'angle H&ndash;O&ndash;H es tanca fins a uns <strong>104,5&deg;</strong>. La geometria molecular és <strong>angular</strong>.</span>
+      </div>
+
+      <!-- Diagrama SVG: Lewis + geometria + moments dipolars -->
+      <div class="diagram-wrapper">
+        <svg width="460" height="150" viewBox="0 0 460 150" xmlns="http://www.w3.org/2000/svg">
+          <!-- CO2 -->
+          <text x="115" y="18" text-anchor="middle" font-family="Kalam, cursive" font-size="13" font-weight="700" fill="#2b2b2b">CO₂ — Lineal (AX₂, 180°)</text>
+          <!-- Parells solitaris O esquerre -->
+          <circle cx="42" cy="60" r="2.2" fill="#1a4388"/>
+          <circle cx="42" cy="70" r="2.2" fill="#1a4388"/>
+          <circle cx="52" cy="48" r="2.2" fill="#1a4388"/>
+          <circle cx="62" cy="48" r="2.2" fill="#1a4388"/>
+          <!-- Àtom O esquerre -->
+          <text x="58" y="72" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">O</text>
+          <!-- Doble enllaç C=O esquerre -->
+          <line x1="72" y1="61" x2="100" y2="61" stroke="#1a4388" stroke-width="2.2"/>
+          <line x1="72" y1="69" x2="100" y2="69" stroke="#1a4388" stroke-width="2.2"/>
+          <!-- Àtom C central -->
+          <text x="115" y="72" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">C</text>
+          <!-- Doble enllaç C=O dret -->
+          <line x1="130" y1="61" x2="158" y2="61" stroke="#1a4388" stroke-width="2.2"/>
+          <line x1="130" y1="69" x2="158" y2="69" stroke="#1a4388" stroke-width="2.2"/>
+          <!-- Àtom O dret -->
+          <text x="172" y="72" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">O</text>
+          <!-- Parells solitaris O dret -->
+          <circle cx="188" cy="60" r="2.2" fill="#1a4388"/>
+          <circle cx="188" cy="70" r="2.2" fill="#1a4388"/>
+          <circle cx="168" cy="48" r="2.2" fill="#1a4388"/>
+          <circle cx="178" cy="48" r="2.2" fill="#1a4388"/>
+
+          <!-- Vectors dipolars CO2 -->
+          <line x1="102" y1="92" x2="72" y2="92" stroke="#c92a2a" stroke-width="2"/>
+          <polygon points="66,92 74,88 74,96" fill="#c92a2a"/>
+          <line x1="128" y1="92" x2="158" y2="92" stroke="#c92a2a" stroke-width="2"/>
+          <polygon points="164,92 156,88 156,96" fill="#c92a2a"/>
+          <text x="115" y="114" text-anchor="middle" font-family="Kalam, cursive" font-size="11.5" font-weight="700" fill="#1a4388"><tspan class="sym">&Sigma;&mu;</tspan> = 0 (apolar)</text>
+          <text x="115" y="134" text-anchor="middle" font-family="Kalam, cursive" font-size="11" fill="#1a4388">Forces de London (gas)</text>
+
+          <!-- Separador -->
+          <line x1="230" y1="14" x2="230" y2="140" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+          <!-- H2O -->
+          <text x="345" y="18" text-anchor="middle" font-family="Kalam, cursive" font-size="13" font-weight="700" fill="#2b2b2b">H₂O — Angular (AX₂E₂, 104,5°)</text>
+          <!-- Parells solitaris O -->
+          <ellipse cx="326" cy="44" rx="10" ry="6" transform="rotate(-25 326 44)" fill="#fff5f5" stroke="#c92a2a" stroke-width="1.2" stroke-dasharray="2,2"/>
+          <circle cx="322" cy="45" r="2" fill="#c92a2a"/>
+          <circle cx="330" cy="43" r="2" fill="#c92a2a"/>
+          <ellipse cx="364" cy="44" rx="10" ry="6" transform="rotate(25 364 44)" fill="#fff5f5" stroke="#c92a2a" stroke-width="1.2" stroke-dasharray="2,2"/>
+          <circle cx="360" cy="43" r="2" fill="#c92a2a"/>
+          <circle cx="368" cy="45" r="2" fill="#c92a2a"/>
+          <!-- Àtom O -->
+          <text x="345" y="72" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">O</text>
+          <!-- Enllaços O-H -->
+          <line x1="333" y1="74" x2="308" y2="96" stroke="#1a4388" stroke-width="2.4"/>
+          <text x="296" y="106" text-anchor="middle" font-family="Kalam, cursive" font-size="17" font-weight="700" fill="#1a4388">H</text>
+          <line x1="357" y1="74" x2="382" y2="96" stroke="#1a4388" stroke-width="2.4"/>
+          <text x="394" y="106" text-anchor="middle" font-family="Kalam, cursive" font-size="17" font-weight="700" fill="#1a4388">H</text>
+          <!-- Vector dipolar resultant -->
+          <line x1="345" y1="106" x2="345" y2="82" stroke="#c92a2a" stroke-width="2.2"/>
+          <polygon points="345,76 341,84 349,84" fill="#c92a2a"/>
+          <text x="345" y="114" text-anchor="middle" font-family="Kalam, cursive" font-size="11.5" font-weight="700" fill="#c92a2a"><tspan class="sym">&Sigma;&mu; &ne;</tspan> 0 (polar)</text>
+          <text x="345" y="134" text-anchor="middle" font-family="Kalam, cursive" font-size="11" fill="#c92a2a">Ponts d'hidrogen (líquid)</text>
+        </svg>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">CO<sub>2</sub>: lineal (180&deg;) &nbsp;|&nbsp; H<sub>2</sub>O: angular (~104,5&deg;).</div>
+      </div>
+
+      <!-- Apartat b -->
+      <div class="section-title">b) Polaritat de cada molècula</div>
+
+      <div class="step-note">Per determinar la polaritat molecular combinem la polaritat dels enllaços (diferència d'electronegativitat) amb la simetria geomètrica:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>CO<sub>2</sub>:</strong> cada enllaç C=O és polar (<span class="sym">&chi;</span>(O) &gt; <span class="sym">&chi;</span>(C)). Tanmateix, com que la molècula és <strong>lineal i simètrica</strong>, els dos moments dipolars tenen el mateix mòdul i sentit oposat, de manera que s'anul·len vectorialment (<strong><span class="sym">&mu;</span><sub>total</sub> = 0</strong>). Per tant, el CO<sub>2</sub> és una molècula <strong>apolar</strong>.</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>H<sub>2</sub>O:</strong> cada enllaç O&ndash;H és molt polar (<span class="sym">&chi;</span>(O) &gt; <span class="sym">&chi;</span>(H)). A causa de la seva geometria <strong>angular</strong> (asimètrica), els dos moments dipolars no s'anul·len i la seva suma vectorial dona un dipol net no nul (<strong><span class="sym">&mu;</span><sub>total</sub> <span class="sym">&ne;</span> 0</strong>) dirigit cap a l'àtom d'oxigen. Per tant, l'H<sub>2</sub>O és una molècula <span class="highlight-red"><strong>polar</strong></span>.</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">CO<sub>2</sub>: apolar (<span class="sym">&mu;</span> = 0) &nbsp;|&nbsp; H<sub>2</sub>O: polar (<span class="sym">&mu; &ne;</span> 0).</div>
+      </div>
+
+      <!-- Apartat c -->
+      <div class="section-title">c) Estat d'agregació a temperatura ambient</div>
+
+      <div class="step-note">L'estat físic de cada substància a temperatura ambient (~25 &deg;C) depèn directament de la intensitat de les seves <strong>forces intermoleculars</strong>:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>CO<sub>2</sub>:</strong> en ser una molècula <strong>apolar</strong>, entre les seves molècules només actuen <strong>forces de dispersió de London</strong> (dipol instantani &ndash; dipol induït), molt febles. Com que l'energia tèrmica ambient és suficient per vèncer aquestes atraccions, el CO<sub>2</sub> és un <strong>gas</strong> a temperatura ambient.</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>H<sub>2</sub>O:</strong> en ser una molècula molt <strong>polar</strong> amb àtoms d'hidrogen units directament a un àtom petit i molt electronegatiu com l'oxigen (O), les molècules s'uneixen entre si mitjançant forts <span class="highlight-red"><strong>enllaços per pont d'hidrogen</strong></span> (a més de forces dipol-dipol i de dispersió). Aquestes interaccions requereixen molta més energia per trencar-se, fent que l'aigua sigui un <strong>líquid</strong> a temperatura ambient.</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">CO<sub>2</sub> és gas (forces de London febles) i H<sub>2</sub>O és líquida (enllaços per pont d'hidrogen).</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

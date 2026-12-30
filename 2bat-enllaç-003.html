@@ -1,0 +1,475 @@
+<!-- Fitxer: 2bat-enllaç-003.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-enllaç-003.html — Exercici 3: Interaccions i enllaços en canvis d'estat i dissolució</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Diagrames SVG */
+    .diagram-wrapper {
+      margin: 12px 0 14px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 3 — Interaccions i enllaços en canvis d'estat i dissolució</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 3 (2 punts)</strong> Indica, raonadament, quin tipus d'interacció o enllaç químic s'ha de trencar per:</p>
+        <p>a) Fondre clorur potàssic.</p>
+        <p>b) Dissoldre iode en benzè.</p>
+        <p>c) Bullir aigua.</p>
+        <p>d) Sublimar sodi.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>a) Clorur potàssic:</strong> KCl (compost iònic)</span></div>
+        <div><span><strong>b) Iode en benzè:</strong> I<sub>2</sub> en C<sub>6</sub>H<sub>6</sub> (apolars)</span></div>
+        <div><span><strong>c) Aigua:</strong> H<sub>2</sub>O (molècula polar)</span></div>
+        <div><span><strong>d) Sodi:</strong> Na (metall alcalí)</span></div>
+      </div>
+
+      <!-- Apartat a -->
+      <div class="section-title">a) Fondre clorur potàssic (KCl)</div>
+
+      <div class="step-note">El clorur potàssic (<strong>KCl</strong>) és un <strong>compost iònic</strong> format pel catió potassi (K<sup>+</sup>) i l'anió clorur (Cl<sup><span class="sym">&minus;</span></sup>), els quals s'ordenen formant una xarxa cristal·lina tridimensional.</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Procés:</strong> KCl(s) <span class="sym">&rarr;</span> KCl(l) &nbsp;(els ions passen d'estar fixos a la xarxa a tenir mobilitat)</span>
+      </div>
+
+      <div class="step-note">Per fondre el sòlid cal vèncer parcialment les fortes atraccions electroestàtiques entre els ions de signe oposat, és a dir, trencar la xarxa mantinguda per l'<span class="highlight-red"><strong>enllaç iònic</strong></span>.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Enllaç iònic (atraccions electroestàtiques K<sup>+</sup> / Cl<sup><span class="sym">&minus;</span></sup>).</div>
+      </div>
+
+      <!-- Apartat b -->
+      <div class="section-title">b) Dissoldre iode (I<sub>2</sub>) en benzè (C<sub>6</sub>H<sub>6</sub>)</div>
+
+      <div class="step-note">Tant el iode molecular (<strong>I<sub>2</sub></strong>) com el benzè (<strong>C<sub>6</sub>H<sub>6</sub></strong>) són substàncies covalents moleculars <strong>apolars</strong>. Entre les molècules de iode sòlid (i també entre les de benzè) només actuen forces intermoleculars febles de van der Waals del tipus <strong>forces de dispersió de London</strong> (dipol instantani &ndash; dipol induït).</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Procés:</strong> I<sub>2</sub>(s) + C<sub>6</sub>H<sub>6</sub>(l) <span class="sym">&rarr;</span> I<sub>2</sub>(en C<sub>6</sub>H<sub>6</sub>) &nbsp;(no es trenca l'enllaç covalent I&ndash;I)</span>
+      </div>
+
+      <div class="step-note">En dissoldre el iode en benzè, es trenquen les <span class="highlight-red"><strong>forces de dispersió de London</strong></span> entre molècules de I<sub>2</sub> (i entre molècules de C<sub>6</sub>H<sub>6</sub>) i se'n formen de noves d'intensitat similar entre I<sub>2</sub> i C<sub>6</sub>H<sub>6</sub>.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Forces de van der Waals (dispersió de London / dipol instantani &ndash; dipol induït).</div>
+      </div>
+
+      <!-- Apartat c -->
+      <div class="section-title">c) Bullir aigua (H<sub>2</sub>O)</div>
+
+      <div class="step-note">L'aigua (<strong>H<sub>2</sub>O</strong>) és una molècula covalent molt <strong>polar</strong> (l'oxigen és molt electronegatiu i petit). En estat líquid, les molècules s'uneixen fortament entre si mitjançant <strong>enllaços per pont d'hidrogen</strong> (a més de forces dipol-dipol i de dispersió).</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Procés:</strong> H<sub>2</sub>O(l) <span class="sym">&rarr;</span> H<sub>2</sub>O(g) &nbsp;(els enllaços covalents O&ndash;H no es trenquen)</span>
+      </div>
+
+      <div class="step-note">Per fer bullir l'aigua i separar les molècules en fase gasosa, cal trencar les forces intermoleculars: principalment els <span class="highlight-red"><strong>enllaços per pont d'hidrogen</strong></span> (i també les forces de van der Waals: dipol-dipol i dispersió).</div>
+
+      <div class="diagram-wrapper">
+        <svg width="320" height="74" viewBox="0 0 320 74" xmlns="http://www.w3.org/2000/svg">
+          <text x="65" y="44" text-anchor="middle" font-family="Kalam, cursive" font-size="18" font-weight="700" fill="#1a4388">O</text>
+          <text x="40" y="64" text-anchor="middle" font-family="Kalam, cursive" font-size="14" font-weight="700" fill="#1a4388">H</text>
+          <line x1="56" y1="44" x2="46" y2="54" stroke="#1a4388" stroke-width="2"/>
+          <text x="102" y="44" text-anchor="middle" font-family="Kalam, cursive" font-size="14" font-weight="700" fill="#1a4388">H</text>
+          <line x1="75" y1="39" x2="92" y2="39" stroke="#1a4388" stroke-width="2"/>
+          <line x1="114" y1="39" x2="180" y2="39" stroke="#c92a2a" stroke-width="2.4" stroke-dasharray="5,4"/>
+          <text x="147" y="29" text-anchor="middle" font-family="Kalam, cursive" font-size="11" font-weight="700" fill="#c92a2a">es trenca</text>
+          <text x="195" y="44" text-anchor="middle" font-family="Kalam, cursive" font-size="18" font-weight="700" fill="#1a4388">O</text>
+          <text x="225" y="64" text-anchor="middle" font-family="Kalam, cursive" font-size="14" font-weight="700" fill="#1a4388">H</text>
+          <line x1="205" y1="44" x2="218" y2="54" stroke="#1a4388" stroke-width="2"/>
+          <text x="232" y="34" text-anchor="middle" font-family="Kalam, cursive" font-size="14" font-weight="700" fill="#1a4388">H</text>
+          <line x1="205" y1="36" x2="222" y2="31" stroke="#1a4388" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Principalment enllaços per pont d'hidrogen (i forces de van der Waals).</div>
+      </div>
+
+      <!-- Apartat d -->
+      <div class="section-title">d) Sublimar sodi (Na)</div>
+
+      <div class="step-note">El sodi (<strong>Na</strong>) és un <strong>metall</strong> (sòlid metàl·lic). Està format per una xarxa cristal·lina de cations sodi (Na<sup>+</sup>) immersos en un mar o núvol d'electrons de valència deslocalitzats.</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Procés:</strong> Na(s) <span class="sym">&rarr;</span> Na(g) &nbsp;(els àtoms de sodi se separen completament)</span>
+      </div>
+
+      <div class="step-note">Per sublimar el sodi (passar directament d'estat sòlid a gasós), cal trencar completament l'<span class="highlight-red"><strong>enllaç metàl·lic</strong></span> que manté units els cations Na<sup>+</sup> a través del núvol d'electrons deslocalitzats.</div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Enllaç metàl·lic.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

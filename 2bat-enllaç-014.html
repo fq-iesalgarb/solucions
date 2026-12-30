@@ -1,0 +1,477 @@
+<!-- Fitxer: 2bat-enllaç-014.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-enllaç-014.html — Exercici 14: Reticles cristal·lins i punt de fusió (Mg, H₂O i diamant)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Diagrames SVG */
+    .diagram-wrapper {
+      margin: 12px 0 14px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 14 — Reticles cristal·lins i punt de fusió (Mg, H<sub>2</sub>O i diamant)</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 14 (2 punts)</strong> A 272 K el magnesi, l'aigua i el diamant són sòlids, però la naturalesa dels seus reticles cristal·lins és molt distinta. Explica el tipus de sòlid que formen i indica, justificant-ho, quin presenta un major punt de fusió.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>Temperatura:</strong> <em>T</em> = 272 K (<span class="sym">&minus;</span>1 &deg;C)</span></div>
+        <div><span><strong>Magnesi (Mg):</strong> metall (sòlid metàl·lic)</span></div>
+        <div><span><strong>Aigua (H<sub>2</sub>O):</strong> covalent molecular (gel)</span></div>
+        <div><span><strong>Diamant (C):</strong> covalent atòmic (xarxa 3D)</span></div>
+      </div>
+
+      <!-- Secció 1: Tipus de sòlids -->
+      <div class="section-title">1. Naturalesa dels reticles cristal·lins a 272 K</div>
+
+      <div class="step-note">Tot i que a 272 K les tres substàncies es troben en estat sòlid, l'estructura microscòpica i les forces que mantenen unides les partícules són completament diferents:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Magnesi (Mg) — Sòlid metàl·lic:</strong> està format per una xarxa cristal·lina de cations <strong>Mg<sup>2+</sup></strong> immersos en un «mar» o núvol d'electrons de valència deslocalitzats que es mouen lliurement per tota l'estructura. La força d'unió és l'<strong>enllaç metàl·lic</strong> (atracció electroestàtica entre els cations i els electrons deslocalitzats).</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Aigua (H<sub>2</sub>O, gel) — Sòlid covalent molecular:</strong> està format per molècules discretes de <strong>H<sub>2</sub>O</strong> (amb enllaços covalents polars O&ndash;H interns). A la xarxa cristal·lina del gel, aquestes molècules s'ordenen i s'uneixen entre si principalment mitjançant <strong>enllaços per pont d'hidrogen</strong> (a més de forces de van der Waals dipol-dipol i de dispersió).</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Diamant (C) — Sòlid covalent atòmic (o reticular):</strong> està format per àtoms de <strong>carboni (C)</strong> amb hibridació <strong>sp<sup>3</sup></strong> units entre si per forts <strong>enllaços covalents simples C&ndash;C</strong>, formant una xarxa tridimensional tetraèdrica contínua. No hi ha molècules discretes ni forces intermoleculars.</span>
+      </div>
+
+      <!-- Esquema SVG dels tres tipus de sòlids -->
+      <div class="diagram-wrapper">
+        <svg width="460" height="106" viewBox="0 0 460 106" xmlns="http://www.w3.org/2000/svg">
+          <!-- Mg -->
+          <text x="76" y="16" text-anchor="middle" font-family="Kalam, cursive" font-size="11.5" font-weight="700" fill="#2b2b2b">Mg (metàl·lic)</text>
+          <circle cx="52" cy="44" r="10" fill="#f0f4ff" stroke="#1a4388" stroke-width="1.6"/>
+          <text x="52" y="48" text-anchor="middle" font-family="Kalam, cursive" font-size="9.5" font-weight="700" fill="#1a4388">2+</text>
+          <circle cx="100" cy="44" r="10" fill="#f0f4ff" stroke="#1a4388" stroke-width="1.6"/>
+          <text x="100" y="48" text-anchor="middle" font-family="Kalam, cursive" font-size="9.5" font-weight="700" fill="#1a4388">2+</text>
+          <circle cx="76" cy="74" r="10" fill="#f0f4ff" stroke="#1a4388" stroke-width="1.6"/>
+          <text x="76" y="78" text-anchor="middle" font-family="Kalam, cursive" font-size="9.5" font-weight="700" fill="#1a4388">2+</text>
+          <circle cx="76" cy="42" r="2.2" fill="#c92a2a"/>
+          <circle cx="48" cy="68" r="2.2" fill="#c92a2a"/>
+          <circle cx="104" cy="68" r="2.2" fill="#c92a2a"/>
+          <text x="76" y="98" text-anchor="middle" font-family="Kalam, cursive" font-size="10" fill="#1a4388">cations + e⁻ lliures</text>
+
+          <!-- Separador -->
+          <line x1="152" y1="12" x2="152" y2="96" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3,3"/>
+
+          <!-- H2O -->
+          <text x="230" y="16" text-anchor="middle" font-family="Kalam, cursive" font-size="11.5" font-weight="700" fill="#2b2b2b">H₂O (molecular)</text>
+          <text x="192" y="58" text-anchor="middle" font-family="Kalam, cursive" font-size="13" font-weight="700" fill="#1a4388">H₂O</text>
+          <line x1="212" y1="53" x2="248" y2="53" stroke="#c92a2a" stroke-width="2" stroke-dasharray="4,3"/>
+          <text x="268" y="58" text-anchor="middle" font-family="Kalam, cursive" font-size="13" font-weight="700" fill="#1a4388">H₂O</text>
+          <text x="230" y="42" text-anchor="middle" font-family="Kalam, cursive" font-size="9.5" font-weight="700" fill="#c92a2a">pont d'H</text>
+          <text x="230" y="98" text-anchor="middle" font-family="Kalam, cursive" font-size="10" fill="#1a4388">forces intermoleculars</text>
+
+          <!-- Separador -->
+          <line x1="308" y1="12" x2="308" y2="96" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3,3"/>
+
+          <!-- Diamant -->
+          <text x="384" y="16" text-anchor="middle" font-family="Kalam, cursive" font-size="11.5" font-weight="700" fill="#2b2b2b">Diamant (covalent)</text>
+          <circle cx="384" cy="54" r="7" fill="#c92a2a"/>
+          <circle cx="384" cy="28" r="5" fill="#1a4388"/>
+          <circle cx="358" cy="72" r="5" fill="#1a4388"/>
+          <circle cx="410" cy="72" r="5" fill="#1a4388"/>
+          <line x1="384" y1="33" x2="384" y2="47" stroke="#c92a2a" stroke-width="2"/>
+          <line x1="378" y1="58" x2="362" y2="69" stroke="#c92a2a" stroke-width="2"/>
+          <line x1="390" y1="58" x2="406" y2="69" stroke="#c92a2a" stroke-width="2"/>
+          <text x="384" y="98" text-anchor="middle" font-family="Kalam, cursive" font-size="10" fill="#c92a2a">xarxa d'enllaços C–C</text>
+        </svg>
+      </div>
+
+      <!-- Secció 2: Comparació dels punts de fusió -->
+      <div class="section-title">2. Comparació dels punts de fusió</div>
+
+      <div class="step-note">La temperatura de fusió depèn de la intensitat de les forces o enllaços que cal trencar per passar de sòlid a líquid:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Per fondre el <strong>gel (H<sub>2</sub>O)</strong> només cal trencar les forces intermoleculars (enllaços per pont d'hidrogen), que són relativament febles. Per això fon a <strong>273 K (0 &deg;C)</strong>.</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Per fondre el <strong>magnesi (Mg)</strong> cal vèncer parcialment l'<strong>enllaç metàl·lic</strong>, molt més fort que els ponts d'hidrogen. El seu punt de fusió és moderadament alt (~923 K / 650 &deg;C).</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> Per fondre el <strong>diamant (C)</strong> cal trencar una xarxa tridimensional d'<span class="highlight-red"><strong>enllaços covalents C&ndash;C</strong></span> extremadament forts. Això requereix una quantitat d'energia tèrmica molt superior a la dels altres dos compostos (~3823 K / 3550 &deg;C).</span>
+      </div>
+
+      <div class="math-line">
+        <span><strong>Ordre creixent de punts de fusió:</strong> &nbsp;<em>T</em><sub>f</sub>(H<sub>2</sub>O) &lt; <em>T</em><sub>f</sub>(Mg) &lt;&lt; <em>T</em><sub>f</sub>(C, diamant)</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">El diamant presenta el punt de fusió més elevat (xarxa covalent C&ndash;C).</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

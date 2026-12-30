@@ -1,0 +1,497 @@
+<!-- Fitxer: 2bat-enllaç-004.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-enllaç-004.html — Exercici 4: Configuracions electròniques, geometria, polaritat i solubilitat (BCl₃)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Diagrames SVG */
+    .diagram-wrapper {
+      margin: 12px 0 14px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 4 — Configuracions electròniques, geometria, polaritat i solubilitat (BCl<sub>3</sub>)</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 4 (1,5 punts)</strong></p>
+        <p>a) Escriu la configuració electrònica dels següents àtoms i ions: Al, Na<sup>+</sup> i O<sup>2<span class="sym">&minus;</span></sup>. Quins són isoelectrònics? Quin o quins tenen electrons desaparellats?</p>
+        <p>b) Quina és la geometria del BCl<sub>3</sub>? És una molècula polar? És soluble en aigua? Justifica les respostes.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><strong>Alumini (Al):</strong> <em>Z</em> = 13 (13 e<sup><span class="sym">&minus;</span></sup>)</span></div>
+        <div><span><strong>Sodi (Na):</strong> <em>Z</em> = 11 &nbsp;<span class="sym">&rarr;</span> Na<sup>+</sup>: 10 e<sup><span class="sym">&minus;</span></sup></span></div>
+        <div><span><strong>Oxigen (O):</strong> <em>Z</em> = 8 &nbsp;<span class="sym">&rarr;</span> O<sup>2<span class="sym">&minus;</span></sup>: 10 e<sup><span class="sym">&minus;</span></sup></span></div>
+        <div><span><strong>BCl<sub>3</sub>:</strong> B (3 e<sup><span class="sym">&minus;</span></sup> val.) + 3 &middot; Cl (7 e<sup><span class="sym">&minus;</span></sup> val.) = 24 e<sup><span class="sym">&minus;</span></sup></span></div>
+      </div>
+
+      <!-- Apartat a -->
+      <div class="section-title">a) Configuració electrònica de Al, Na<sup>+</sup> i O<sup>2<span class="sym">&minus;</span></sup></div>
+
+      <div class="step-note">Omplim els orbitals segons el diagrama de Moeller (principi d'Aufbau) tenint en compte la càrrega de cada ió:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Al (13 e<sup><span class="sym">&minus;</span></sup>):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> 3s<sup>2</sup> 3p<sup>1</sup> &nbsp;(o bé [Ne] 3s<sup>2</sup> 3p<sup>1</sup>)</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Na<sup>+</sup> (11 <span class="sym">&minus;</span> 1 = 10 e<sup><span class="sym">&minus;</span></sup>):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> &nbsp;(o bé [Ne])</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>O<sup>2<span class="sym">&minus;</span></sup> (8 + 2 = 10 e<sup><span class="sym">&minus;</span></sup>):</strong> 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup> &nbsp;(o bé [Ne])</span>
+      </div>
+
+      <div class="step-note"><strong>Espècies isoelectròniques:</strong> dues espècies són isoelectròniques quan tenen exactament el mateix nombre d'electrons i la mateixa configuració electrònica. Per tant, <strong>Na<sup>+</sup> i O<sup>2<span class="sym">&minus;</span></sup></strong> són isoelectrònics (tots dos tenen 10 e<sup><span class="sym">&minus;</span></sup> amb configuració 1s<sup>2</sup> 2s<sup>2</sup> 2p<sup>6</sup>).</div>
+
+      <div class="step-note"><strong>Electrons desaparellats:</strong> tant el Na<sup>+</sup> com l'O<sup>2<span class="sym">&minus;</span></sup> tenen totes les subcapes completament plenes (0 electrons desaparellats). L'únic que en presenta és l'<strong>alumini (Al)</strong>, que té <span class="highlight-red"><strong>1 electró desaparellat</strong></span> a la subcapa 3p (3p<sup>1</sup>).</div>
+
+      <!-- Diagrama d'orbitals 3p de l'Al -->
+      <div class="diagram-wrapper">
+        <svg width="260" height="68" viewBox="0 0 260 68" xmlns="http://www.w3.org/2000/svg">
+          <text x="130" y="15" text-anchor="middle" font-family="Kalam, cursive" font-size="11.5" font-weight="700" fill="#2b2b2b">Subcapa 3p de l'alumini (Al)</text>
+          <!-- Caixa 3px -->
+          <rect x="65" y="23" width="38" height="28" fill="#fff5f5" stroke="#1a4388" stroke-width="1.6"/>
+          <text x="84" y="42" text-anchor="middle" font-family="STIX Two Math, Arial, sans-serif" font-size="18" font-weight="700" fill="#c92a2a">&uarr;</text>
+          <text x="84" y="64" text-anchor="middle" font-family="Kalam, cursive" font-size="10.5" fill="#1a4388">3pₓ</text>
+          <!-- Caixa 3py -->
+          <rect x="111" y="23" width="38" height="28" fill="#ffffff" stroke="#1a4388" stroke-width="1.6"/>
+          <text x="130" y="64" text-anchor="middle" font-family="Kalam, cursive" font-size="10.5" fill="#1a4388">3pᵧ</text>
+          <!-- Caixa 3pz -->
+          <rect x="157" y="23" width="38" height="28" fill="#ffffff" stroke="#1a4388" stroke-width="1.6"/>
+          <text x="176" y="64" text-anchor="middle" font-family="Kalam, cursive" font-size="10.5" fill="#1a4388">3p₂</text>
+        </svg>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Isoelectrònics: Na<sup>+</sup> i O<sup>2<span class="sym">&minus;</span></sup> &nbsp;|&nbsp; Electrons desaparellats: només Al (1 e<sup><span class="sym">&minus;</span></sup>).</div>
+      </div>
+
+      <!-- Apartat b -->
+      <div class="section-title">b) Geometria, polaritat i solubilitat en aigua del BCl<sub>3</sub></div>
+
+      <div class="step-note">Comptem els electrons de valència totals per construir l'estructura de Lewis del triclorur de bor (BCl<sub>3</sub>):</div>
+
+      <div class="math-line">
+        <span><span><em>e</em><sup><span class="sym">&minus;</span></sup> totals = 3 (B) + 3 &middot; 7 (Cl) = <strong>24 electrons</strong> (12 parells d'electrons).</span></span>
+      </div>
+
+      <div class="step-note">L'àtom central és el <strong>bor (B)</strong>, que forma <strong>3 enllaços covalents simples</strong> amb els tres àtoms de clor (6 e<sup><span class="sym">&minus;</span></sup> enllaçants) i els 18 electrons restants completen l'octet dels tres àtoms de Cl (3 parells solitaris cadascun). El bor queda amb l'octet incomplet (excepció a la regla de l'octet) i <strong>no té cap parell d'electrons solitari</strong> (notació <strong>AX<sub>3</sub></strong>).</div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Geometria (TRPECV):</strong> per minimitzar la repulsió entre els 3 parells d'electrons enllaçants, s'ordenen en un mateix pla amb angles Cl&ndash;B&ndash;Cl de <strong>120&deg;</strong>: geometria <strong>trigonal plana</strong> (o triangular plana).</span>
+      </div>
+
+      <!-- Diagrama SVG: Geometria trigonal plana del BCl3 i anul·lació de dipols -->
+      <div class="diagram-wrapper">
+        <svg width="340" height="175" viewBox="0 0 340 175" xmlns="http://www.w3.org/2000/svg">
+          <text x="170" y="18" text-anchor="middle" font-family="Kalam, cursive" font-size="13" font-weight="700" fill="#2b2b2b">BCl₃ — Geometria trigonal plana (120°)</text>
+          <!-- B central -->
+          <text x="170" y="106" text-anchor="middle" font-family="Kalam, cursive" font-size="22" font-weight="700" fill="#1a4388">B</text>
+          <!-- Enllaç superior -->
+          <line x1="170" y1="84" x2="170" y2="48" stroke="#1a4388" stroke-width="2.4"/>
+          <text x="170" y="40" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">Cl</text>
+          <!-- Enllaç inferior esquerre -->
+          <line x1="156" y1="108" x2="112" y2="134" stroke="#1a4388" stroke-width="2.4"/>
+          <text x="96" y="146" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">Cl</text>
+          <!-- Enllaç inferior dret -->
+          <line x1="184" y1="108" x2="228" y2="134" stroke="#1a4388" stroke-width="2.4"/>
+          <text x="244" y="146" text-anchor="middle" font-family="Kalam, cursive" font-size="20" font-weight="700" fill="#1a4388">Cl</text>
+
+          <!-- Vectors dipolars en vermell -->
+          <line x1="180" y1="80" x2="180" y2="54" stroke="#c92a2a" stroke-width="2"/>
+          <polygon points="180,48 176,56 184,56" fill="#c92a2a"/>
+
+          <line x1="148" y1="100" x2="122" y2="115" stroke="#c92a2a" stroke-width="2"/>
+          <polygon points="116,119 125,118 121,111" fill="#c92a2a"/>
+
+          <line x1="192" y1="100" x2="218" y2="115" stroke="#c92a2a" stroke-width="2"/>
+          <polygon points="224,119 219,111 215,118" fill="#c92a2a"/>
+
+          <!-- Angle 120° -->
+          <path d="M 170 72 A 28 28 0 0 1 194 114" fill="none" stroke="#1a4388" stroke-width="1.2" stroke-dasharray="3,2"/>
+          <text x="206" y="80" text-anchor="start" font-family="Kalam, cursive" font-size="11.5" font-weight="700" fill="#1a4388">120°</text>
+
+          <!-- Resultant -->
+          <text x="170" y="166" text-anchor="middle" font-family="Kalam, cursive" font-size="12" font-weight="700" fill="#c92a2a">&Sigma; &mu; = 0 (molècula apolar)</text>
+        </svg>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Polaritat:</strong> encara que cada enllaç B&ndash;Cl és polar (<span class="sym">&chi;</span>(Cl) &gt; <span class="sym">&chi;</span>(B)), com que la molècula és completament <strong>simètrica</strong> (trigonal plana amb tres àtoms idèntics), els tres moments dipolars d'enllaç s'anul·len vectorialment (<span class="sym">&mu;<sub>total</sub></span> = 0). Per tant, el BCl<sub>3</sub> és una molècula <strong>apolar</strong>.</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Solubilitat en aigua:</strong> seguint la regla «el semblant dissol el semblant», com que el BCl<sub>3</sub> és una substància <strong>apolar</strong> i l'aigua (H<sub>2</sub>O) és un dissolvent molt <strong>polar</strong>, el BCl<sub>3</sub> és <strong>insoluble en aigua</strong> (a més, en contacte amb aigua reacciona hidrolitzant-se).</span>
+      </div>
+
+      <div class="result-wrapper">
+        <div class="result-box">Trigonal plana (120&deg;) &nbsp;|&nbsp; Apolar (<span class="sym">&mu;</span> = 0) &nbsp;|&nbsp; Insoluble en aigua.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>

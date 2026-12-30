@@ -1,0 +1,555 @@
+<!-- Fitxer: 2bat-enllaç-025.html -->
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2bat-enllaç-025.html — Exercici 25: Energies d'enllaç i càlcul d'entalpia de combustió (butà)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #e2e8f0;
+      font-family: 'Kalam', 'Caveat', cursive;
+      color: #1a4388;
+    }
+
+    /* Barra de controls superior */
+    .toolbar {
+      background-color: #f8fafc;
+      color: #334155;
+      border-bottom: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+    }
+
+    .toolbar .group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 10px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .toolbar .group:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+
+    .toolbar button {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+
+    .toolbar button:hover {
+      background-color: #f1f5f9;
+    }
+
+    .toolbar button.active {
+      background-color: #1a4388;
+      color: #ffffff;
+      border-color: #1a4388;
+    }
+
+    .toolbar button.print-btn {
+      background-color: #c92a2a;
+      color: #ffffff;
+      border-color: #c92a2a;
+      font-weight: 600;
+    }
+
+    .toolbar button.print-btn:hover {
+      background-color: #a61e1e;
+    }
+
+    .zoom-label {
+      min-width: 44px;
+      text-align: center;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    /* Contenidor exterior del full */
+    .viewer-wrapper {
+      padding: 20px 0 40px 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    /* Full A4 */
+    .page-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      padding: 20mm;
+      flex-shrink: 0;
+      background-color: #ffffff;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+      font-family: 'Kalam', 'Caveat', cursive;
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+    }
+
+    /* Fons quadriculat 5mm */
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+      background-size: 5mm 5mm;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Capçalera */
+    .header-box h1 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      margin: 0 0 12px 0;
+      border-bottom: 2px solid #2b2b2b;
+      padding-bottom: 4px;
+    }
+
+    /* Caixa d'enunciat */
+    .enunciat {
+      background-color: #f4f4f4;
+      border: none;
+      border-left: 3px solid #2b2b2b;
+      border-radius: 0;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 11.5pt;
+      color: #2b2b2b;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .enunciat p {
+      margin: 0 0 6px 0;
+    }
+
+    .enunciat p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Caixa de dades */
+    .data-box {
+      border: 1.5px dashed #2b2b2b;
+      padding: 8px 12px;
+      margin-bottom: 16px;
+      font-size: 11.5pt;
+      color: #1a4388;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 6px 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Títols d'apartat */
+    .section-title {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #2b2b2b;
+      border-bottom: 1.5px solid #1a4388;
+      display: table;
+      padding-right: 10px;
+      margin: 22px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Notes i explicacions */
+    .step-note {
+      font-size: 11.5pt;
+      color: #1a4388;
+      margin: 4px 0 6px 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    /* Línies de fórmula */
+    .math-line {
+      font-size: 12.5pt;
+      line-height: 1.55;
+      color: #1a4388;
+      margin: 4px 0 6px 12px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Fracció HTML/CSS */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.9em;
+      line-height: 1.15;
+    }
+
+    .frac .num {
+      border-bottom: 1.5px solid #1a4388;
+      border-radius: 0;
+      padding: 0 4px 2px 4px;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 2px 4px 0 4px;
+      text-align: center;
+    }
+
+    /* Requadre de resultat final */
+    .result-wrapper {
+      display: block;
+    }
+
+    .result-box {
+      color: #c92a2a;
+      background-color: #fff5f5;
+      border: 2px solid #c92a2a;
+      border-radius: 4px;
+      padding: 4px 12px;
+      font-size: 13pt;
+      font-weight: 700;
+      display: table;
+      margin: 10px 0 14px 10px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    /* Símbols compatibles amb iPad/Safari */
+    .sym {
+      font-family: 'STIX Two Math', 'Cambria Math', 'DejaVu Sans', Arial, sans-serif;
+      font-style: normal;
+    }
+
+    /* Exponents i subíndexs */
+    sup, sub {
+      font-size: 0.72em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.25em; }
+
+    /* Diagrames SVG */
+    .diagram-wrapper {
+      margin: 12px 0 14px 0;
+      text-align: center;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .highlight-red {
+      color: #c92a2a;
+      font-weight: 700;
+    }
+
+    /* Impressió */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 20mm;
+      }
+
+      body {
+        background-color: #ffffff;
+      }
+
+      body.print-grid {
+        background-image:
+          linear-gradient(to right, rgba(135, 190, 235, 0.35) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(135, 190, 235, 0.35) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .viewer-wrapper {
+        padding: 0;
+        display: block;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible;
+      }
+
+      .page-a4 {
+        padding: 0;
+        width: auto;
+        min-height: auto;
+        box-shadow: none;
+        transform: none !important;
+        background-color: transparent;
+      }
+
+      .page-a4.grid-paper {
+        background-image: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <div class="group">
+      <button id="btn-white" class="active" onclick="setPaper('white')">Paper Blanc</button>
+      <button id="btn-grid" onclick="setPaper('grid')">Paper Quadriculat</button>
+    </div>
+    <div class="group">
+      <button onclick="zoomOut()">−</button>
+      <span id="zoom-val" class="zoom-label">100%</span>
+      <button onclick="zoomIn()">+</button>
+      <button onclick="fitWidth()">Ajusta amplada</button>
+      <button onclick="fitHeight()">Ajusta alçada</button>
+    </div>
+    <div class="group">
+      <button class="print-btn" onclick="window.print()">Imprimir / Desa PDF</button>
+    </div>
+  </div>
+
+  <div class="viewer-wrapper" id="viewer-wrapper">
+    <div class="page-a4" id="page">
+      <div class="header-box">
+        <h1>Exercici 25 — Energies d'enllaç i entalpia de combustió (butà)</h1>
+      </div>
+
+      <div class="enunciat">
+        <p><strong>Exercici 25 (2 punts)</strong> Calcula la variació d'entalpia estàndard (<span class="sym">&Delta;</span><em>H</em><sup>0</sup>) de la reacció de combustió del butà gasós a partir de les energies mitjanes d'enllaç següents:</p>
+        <p style="text-align: center;">CH<sub>3</sub>&ndash;CH<sub>2</sub>&ndash;CH<sub>2</sub>&ndash;CH<sub>3</sub>(g) + <span class="frac"><span class="num">13</span><span class="den">2</span></span> O<sub>2</sub>(g) <span class="sym">&rarr;</span> 4 CO<sub>2</sub>(g) + 5 H<sub>2</sub>O(g)</p>
+        <p>Indica si la reacció és exotèrmica o endotèrmica.</p>
+      </div>
+
+      <div class="data-box">
+        <div><span><em>E</em>(C&ndash;C) = 348 kJ/mol</span></div>
+        <div><span><em>E</em>(C&ndash;H) = 413 kJ/mol</span></div>
+        <div><span><em>E</em>(O=O) = 498 kJ/mol</span></div>
+        <div><span><em>E</em>(C=O) = 799 kJ/mol</span></div>
+        <div><span><em>E</em>(O&ndash;H) = 463 kJ/mol</span></div>
+      </div>
+
+      <!-- Apartat 1: Esquema d'enllaços -->
+      <div class="section-title">1. Identificació dels enllaços que es trenquen i es formen</div>
+
+      <div class="step-note">Dibuixem les estructures desenvolupades dels reactius i dels productes. En aquesta reacció de combustió es trenquen <strong>tots</strong> els enllaços dels reactius i es formen de nous <strong>tots</strong> els enllaços dels productes (tots marcats en <span class="highlight-red"><strong>vermell</strong></span>):</div>
+
+      <!-- Diagrama SVG: Combustió del butà -->
+      <div class="diagram-wrapper">
+        <svg width="650" height="150" viewBox="0 0 650 150" xmlns="http://www.w3.org/2000/svg">
+          <!-- Etiquetes superiors -->
+          <text x="120" y="18" text-anchor="middle" font-family="Kalam, cursive" font-size="11" font-weight="700" fill="#2b2b2b">Butà (C₄H₁₀)</text>
+          <text x="292" y="18" text-anchor="middle" font-family="Kalam, cursive" font-size="11" font-weight="700" fill="#2b2b2b">Oxigen (6,5 O₂)</text>
+          <text x="444" y="18" text-anchor="middle" font-family="Kalam, cursive" font-size="11" font-weight="700" fill="#2b2b2b">4 CO₂</text>
+          <text x="576" y="18" text-anchor="middle" font-family="Kalam, cursive" font-size="11" font-weight="700" fill="#2b2b2b">Aigua (5 H₂O)</text>
+
+          <!-- BUTÀ (tots els enllaços es trenquen: VERMELL) -->
+          <!-- H esquerre -->
+          <text x="18" y="75" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+          <line x1="26" y1="70" x2="39" y2="70" stroke="#c92a2a" stroke-width="2.2"/>
+          <!-- C1 -->
+          <text x="48" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">C</text>
+          <line x1="48" y1="58" x2="48" y2="42" stroke="#c92a2a" stroke-width="2.2"/>
+          <text x="48" y="38" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+          <line x1="48" y1="82" x2="48" y2="98" stroke="#c92a2a" stroke-width="2.2"/>
+          <text x="48" y="112" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+          <!-- C1-C2 -->
+          <line x1="57" y1="70" x2="83" y2="70" stroke="#c92a2a" stroke-width="2.2"/>
+          <!-- C2 -->
+          <text x="92" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">C</text>
+          <line x1="92" y1="58" x2="92" y2="42" stroke="#c92a2a" stroke-width="2.2"/>
+          <text x="92" y="38" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+          <line x1="92" y1="82" x2="92" y2="98" stroke="#c92a2a" stroke-width="2.2"/>
+          <text x="92" y="112" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+          <!-- C2-C3 -->
+          <line x1="101" y1="70" x2="127" y2="70" stroke="#c92a2a" stroke-width="2.2"/>
+          <!-- C3 -->
+          <text x="136" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">C</text>
+          <line x1="136" y1="58" x2="136" y2="42" stroke="#c92a2a" stroke-width="2.2"/>
+          <text x="136" y="38" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+          <line x1="136" y1="82" x2="136" y2="98" stroke="#c92a2a" stroke-width="2.2"/>
+          <text x="136" y="112" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+          <!-- C3-C4 -->
+          <line x1="145" y1="70" x2="171" y2="70" stroke="#c92a2a" stroke-width="2.2"/>
+          <!-- C4 -->
+          <text x="180" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">C</text>
+          <line x1="180" y1="58" x2="180" y2="42" stroke="#c92a2a" stroke-width="2.2"/>
+          <text x="180" y="38" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+          <line x1="180" y1="82" x2="180" y2="98" stroke="#c92a2a" stroke-width="2.2"/>
+          <text x="180" y="112" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+          <!-- H dret -->
+          <line x1="189" y1="70" x2="202" y2="70" stroke="#c92a2a" stroke-width="2.2"/>
+          <text x="210" y="75" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+
+          <!-- Signe + -->
+          <text x="232" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="18" font-weight="700" fill="#1a4388">+</text>
+
+          <!-- 13/2 O2 (enllaç O=O es trenca: VERMELL) -->
+          <text x="258" y="66" text-anchor="middle" font-family="Kalam, cursive" font-size="12" font-weight="700" fill="#1a4388">13</text>
+          <line x1="250" y1="70" x2="266" y2="70" stroke="#1a4388" stroke-width="1.5"/>
+          <text x="258" y="84" text-anchor="middle" font-family="Kalam, cursive" font-size="12" font-weight="700" fill="#1a4388">2</text>
+          <text x="280" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">O</text>
+          <line x1="292" y1="66" x2="314" y2="66" stroke="#c92a2a" stroke-width="2.4"/>
+          <line x1="292" y1="74" x2="314" y2="74" stroke="#c92a2a" stroke-width="2.4"/>
+          <text x="326" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">O</text>
+
+          <!-- Fletxa de reacció (VERMELL) -->
+          <line x1="342" y1="70" x2="372" y2="70" stroke="#c92a2a" stroke-width="2.6"/>
+          <polygon points="379,70 369,64 369,76" fill="#c92a2a"/>
+
+          <!-- 4 CO2 (2 enllaços C=O es formen: VERMELL) -->
+          <text x="394" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">4</text>
+          <text x="412" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">O</text>
+          <line x1="424" y1="66" x2="442" y2="66" stroke="#c92a2a" stroke-width="2.4"/>
+          <line x1="424" y1="74" x2="442" y2="74" stroke="#c92a2a" stroke-width="2.4"/>
+          <text x="454" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">C</text>
+          <line x1="466" y1="66" x2="484" y2="66" stroke="#c92a2a" stroke-width="2.4"/>
+          <line x1="466" y1="74" x2="484" y2="74" stroke="#c92a2a" stroke-width="2.4"/>
+          <text x="496" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">O</text>
+
+          <!-- Signe + -->
+          <text x="518" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="18" font-weight="700" fill="#1a4388">+</text>
+
+          <!-- 5 H2O (enllaços O-H es formen: VERMELL) -->
+          <text x="538" y="76" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">5</text>
+          <text x="576" y="68" text-anchor="middle" font-family="Kalam, cursive" font-size="16.5" font-weight="700" fill="#1a4388">O</text>
+          <line x1="566" y1="72" x2="552" y2="90" stroke="#c92a2a" stroke-width="2.4"/>
+          <text x="546" y="104" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+          <line x1="586" y1="72" x2="600" y2="90" stroke="#c92a2a" stroke-width="2.4"/>
+          <text x="606" y="104" text-anchor="middle" font-family="Kalam, cursive" font-size="13.5" font-weight="700" fill="#1a4388">H</text>
+
+          <!-- Llegenda -->
+          <text x="175" y="140" text-anchor="middle" font-family="Kalam, cursive" font-size="10.5" font-weight="700" fill="#c92a2a">Trencats: 3 (C&ndash;C) + 10 (C&ndash;H) + 6,5 (O=O)</text>
+          <text x="510" y="140" text-anchor="middle" font-family="Kalam, cursive" font-size="10.5" font-weight="700" fill="#c92a2a">Formats: 8 (C=O) + 10 (O&ndash;H)</text>
+        </svg>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Enllaços trencats (reactius):</strong> 3 enllaços <strong>C&ndash;C</strong>, 10 enllaços <strong>C&ndash;H</strong> (1 mol de C<sub>4</sub>H<sub>10</sub>) i <span class="frac"><span class="num">13</span><span class="den">2</span></span> = 6,5 enllaços <strong>O=O</strong>.</span>
+      </div>
+      <div class="math-line">
+        <span><span class="sym">&bull;</span> <strong>Enllaços formats (productes):</strong> 4 &middot; 2 = <strong>8 enllaços C=O</strong> (4 mols de CO<sub>2</sub>) i 5 &middot; 2 = <strong>10 enllaços O&ndash;H</strong> (5 mols de H<sub>2</sub>O).</span>
+      </div>
+
+      <!-- Apartat 2: Càlcul de l'entalpia -->
+      <div class="section-title">2. Càlcul de la variació d'entalpia estàndard (<span class="sym">&Delta;</span><em>H</em><sup>0</sup>)</div>
+
+      <div class="step-note">Apliquem l'expressió de la variació d'entalpia estàndard a partir de les energies mitjanes d'enllaç:</div>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sup>0</sup><sub>combustió</sub> = <span class="sym">&sum;</span> <em>E</em><sub>enllaços trencats</sub> <span class="sym">&minus;</span> <span class="sym">&sum;</span> <em>E</em><sub>enllaços formats</sub></span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sup>0</sup><sub>combustió</sub> = [ 3 &middot; <em>E</em>(C&ndash;C) + 10 &middot; <em>E</em>(C&ndash;H) + 6,5 &middot; <em>E</em>(O=O) ] <span class="sym">&minus;</span> [ 8 &middot; <em>E</em>(C=O) + 10 &middot; <em>E</em>(O&ndash;H) ]</span>
+      </div>
+
+      <div class="step-note">Substituïm les dades numèriques (en kJ/mol):</div>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sup>0</sup><sub>combustió</sub> = (3 &middot; 348 + 10 &middot; 413 + 6,5 &middot; 498) <span class="sym">&minus;</span> (8 &middot; 799 + 10 &middot; 463)</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sup>0</sup><sub>combustió</sub> = (1044 + 4130 + 3237) <span class="sym">&minus;</span> (6392 + 4630)</span>
+      </div>
+
+      <div class="math-line">
+        <span><span class="sym">&Delta;</span><em>H</em><sup>0</sup><sub>combustió</sub> = 8411 <span class="sym">&minus;</span> 11022 = <strong><span class="sym">&minus;</span>2611 kJ/mol</strong></span>
+      </div>
+
+      <div class="step-note">Arrodonint a tres xifres significatives: <strong><span class="sym">&minus;</span>2,61 &middot; 10<sup>3</sup> kJ/mol</strong>. Com que el signe de <span class="sym">&Delta;</span><em>H</em><sup>0</sup> és <strong>negatiu</strong> (<span class="sym">&Delta;</span><em>H</em><sup>0</sup> <span class="sym">&lt;</span> 0), l'energia alliberada en formar els nous enllaços dels productes és molt superior a l'absorbida per trencar els dels reactius. Per tant, la reacció és <span class="highlight-red"><strong>exotèrmica</strong></span> (desprèn calor).</div>
+
+      <div class="result-wrapper">
+        <div class="result-box"><span class="sym">&Delta;</span><em>H</em><sup>0</sup> = <span class="sym">&minus;</span>2,61 &middot; 10<sup>3</sup> kJ/mol &nbsp;|&nbsp; Reacció exotèrmica.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentZoom = 1;
+    const page = document.getElementById('page');
+    const zoomVal = document.getElementById('zoom-val');
+    const btnWhite = document.getElementById('btn-white');
+    const btnGrid = document.getElementById('btn-grid');
+
+    function setPaper(type) {
+      if (type === 'grid') {
+        page.classList.add('grid-paper');
+        document.body.classList.add('print-grid');
+        btnGrid.classList.add('active');
+        btnWhite.classList.remove('active');
+      } else {
+        page.classList.remove('grid-paper');
+        document.body.classList.remove('print-grid');
+        btnWhite.classList.add('active');
+        btnGrid.classList.remove('active');
+      }
+    }
+
+    function applyZoom(zoom) {
+      currentZoom = Math.max(0.4, Math.min(2.0, zoom));
+      page.style.transform = `scale(${currentZoom})`;
+      zoomVal.textContent = Math.round(currentZoom * 100) + '%';
+    }
+
+    function zoomIn() {
+      applyZoom(currentZoom + 0.1);
+    }
+
+    function zoomOut() {
+      applyZoom(currentZoom - 0.1);
+    }
+
+    function fitWidth() {
+      const wrapperWidth = document.getElementById('viewer-wrapper').clientWidth - 40;
+      const pageWidth = page.offsetWidth;
+      applyZoom(wrapperWidth / pageWidth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fitHeight() {
+      const toolbarHeight = document.querySelector('.toolbar').offsetHeight;
+      const availHeight = window.innerHeight - toolbarHeight - 40;
+      const pageHeight = page.offsetHeight;
+      applyZoom(availHeight / pageHeight);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  </script>
+</body>
+</html>
