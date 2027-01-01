@@ -168,7 +168,15 @@
     }
 
     /* Caixa d'enunciat */
-    .enunciat {
+    
+      .header-meta {
+        color: #475569 !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .enunciat {
       background-color: #f4f4f4;
       border: none;
       border-left: 3px solid #2b2b2b;
@@ -322,6 +330,32 @@
     }
 
     /* Impressió */
+    
+    /* Cinta institucional IES Algarb */
+    .header-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: 10pt;
+      line-height: 1.25;
+      color: #475569;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #cbd5e1;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+
+    .header-meta .meta-left strong,
+    .header-meta .meta-right strong {
+      color: #2b2b2b;
+      font-weight: 700;
+    }
+
+    .header-meta .meta-right {
+      text-align: right;
+    }
+
     @media print {
       @page {
         size: A4 portrait;
@@ -390,6 +424,16 @@
   <div class="page-wrapper">
     <main id="page" class="page-a4">
       <div class="header-box">
+        <div class="header-meta">
+          <div class="meta-left">
+            <strong>IES Algarb</strong><br>
+            Departament de Física i Química
+          </div>
+          <div class="meta-right">
+            <strong>Química · 2n Batxillerat</strong><br>
+            Unitat: Termoquímica
+          </div>
+        </div>
         <h1>Exercici 5 — Termodinàmica química i espontaneïtat</h1>
       </div>
 
