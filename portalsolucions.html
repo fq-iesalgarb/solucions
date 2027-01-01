@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal de Solucions · Química 2n Batxillerat · IES Algarb</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+  <!-- Capçalera institucional -->
+  <header class="bg-blue-900 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-6 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <p class="text-blue-200 text-sm font-medium tracking-wide uppercase">
+          IES Algarb · Departament de Física i Química
+        </p>
+        <h1 class="text-2xl sm:text-3xl font-bold mt-1">
+          Química · 2n de Batxillerat
+        </h1>
+      </div>
+      <div class="text-sm bg-blue-800/80 border border-blue-700 rounded-lg px-3 py-2 text-blue-100">
+        Portal d'alliberament esglaonat de solucions
+      </div>
+    </div>
+  </header>
+
+  <!-- Contingut principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 sm:px-6 lg:px-8">
+
+    <!-- Avís pedagògic -->
+    <div class="bg-white border-l-4 border-blue-600 rounded-r-lg shadow-sm p-4 mb-6 text-sm text-slate-600">
+      <strong class="text-slate-800">Com funciona aquest portal?</strong>
+      Intenta resoldre sempre els exercicis pel teu compte abans de consultar la solució. Els enllaços a les resolucions detallades s'activen automàticament a partir de la data programada per al curs.
+    </div>
+
+    <!-- Selector de unitats didàctiques (pestanyes del Google Sheets) -->
+    <div class="flex flex-wrap gap-2 mb-6" id="tabs-container">
+      <button onclick="carregarTema('1-Models atòmics', this)"
+        class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-blue-700 text-white shadow-sm transition">
+        1 · Models atòmics
+      </button>
+      <button onclick="carregarTema('2-Taula periòdica', this)"
+        class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+        2 · Taula periòdica
+      </button>
+      <button onclick="carregarTema('3-Enllaç', this)"
+        class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+        3 · Enllaç químic
+      </button>
+      <button onclick="carregarTema('4-Termoquímica', this)"
+        class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+        4 · Termoquímica
+      </button>
+    </div>
+
+    <!-- Barra de cerca -->
+    <div class="mb-6">
+      <input
+        type="text"
+        id="cerca-input"
+        oninput="filtrarExercicis()"
+        placeholder="Cerca per número d'exercici o paraula clau (ex: radi, orbital, Lewis...)"
+        class="w-full px-4 py-2.5 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm"
+      />
+    </div>
+
+    <!-- Llista d'exercicis -->
+    <div id="llista-exercicis" class="space-y-4">
+      <div class="text-center py-12 text-slate-500">
+        Carregant exercicis...
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Peu de pàgina -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-5 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
+      © Departament de Física i Química · IES Algarb (Eivissa) · Química 2n de Batxillerat
+    </div>
+  </footer>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxUNq2zfPCjmNIS3ckpAC00RLj6EqYjjLVR5mK72negnUkEtX7bt4xTEvFj9QBQIAmsQw/exec";
+    let exercicisActuals = [];
+
+    function carregarTema(nomPestanya, botoActiu) {
+      // Actualitza estils de les pestanyes
+      if (botoActiu) {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition";
+        });
+        botoActiu.className = "tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-blue-700 text-white shadow-sm transition";
+      }
+
+      const contenidor = document.getElementById("llista-exercicis");
+      contenidor.innerHTML = `<div class="text-center py-12 text-slate-500">Carregant exercicis de <strong>${nomPestanya}</strong>...</div>`;
+
+      const url = `${API_URL}?tema=${encodeURIComponent(nomPestanya)}`;
+
+      fetch(url)
+        .then(res => {
+          if (!res.ok) throw new Error("Error de resposta del servidor");
+          return res.json();
+        })
+        .then(dades => {
+          if (dades.error) {
+            contenidor.innerHTML = `
+              <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-lg p-5 text-sm">
+                <strong>Avís:</strong> ${dades.error} (pestanya: "${nomPestanya}"). Comprova que el nom de la pestanya coincideixi exactament amb el del Google Sheets.
+              </div>`;
+            exercicisActuals = [];
+            return;
+          }
+          exercicisActuals = Array.isArray(dades) ? dades : [];
+          document.getElementById("cerca-input").value = "";
+          pintarExercicis(exercicisActuals);
+        })
+        .catch(() => {
+          contenidor.innerHTML = `
+            <div class="bg-red-50 border border-red-200 text-red-800 rounded-lg p-5 text-sm">
+              <strong>No s'han pogut carregar les dades.</strong> Comprova la connexió o que el Google Apps Script estigui desplegat amb accés per a "Tothom".
+            </div>`;
+        });
+    }
+
+    function pintarExercicis(llista) {
+      const contenidor = document.getElementById("llista-exercicis");
+      if (!llista || llista.length === 0) {
+        contenidor.innerHTML = `<div class="text-center py-10 text-slate-500 text-sm">No s'han trobat exercicis.</div>`;
+        return;
+      }
+
+      contenidor.innerHTML = "";
+      llista.forEach(ex => {
+        const card = document.createElement("article");
+        card.className = "bg-white border border-slate-200 rounded-xl shadow-sm p-5 hover:shadow-md transition";
+
+        const badgePista = ex.pista
+          ? `<span class="inline-block bg-slate-100 text-slate-700 text-xs font-semibold px-2.5 py-1 rounded-full">${ex.pista}</span>`
+          : "";
+
+        let accioSolucio = "";
+        if (ex.desbloquejat && ex.enllacSolucio) {
+          accioSolucio = `
+            <a href="${ex.enllacSolucio}" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+              <span>Veure solució detallada</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m0-7L10 14M5 5H3v16h16v-2"/>
+              </svg>
+            </a>`;
+        } else {
+          accioSolucio = `
+            <span class="inline-flex items-center gap-1.5 bg-slate-100 text-slate-500 text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg border border-slate-200">
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 11c1.1 0 2 .9 2 2v3H10v-3c0-1.1.9-2 2-2zm6 0V8a6 6 0 10-12 0v3H4v10h16V11h-2z"/>
+              </svg>
+              Solució disponible a partir del ${ex.dataText || "pròximament"}
+            </span>`;
+        }
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="text-lg font-bold text-slate-900">${ex.id}</h2>
+            ${badgePista}
+          </div>
+          <p class="text-slate-700 text-sm sm:text-base leading-relaxed mb-4 whitespace-pre-line">${ex.enunciat}</p>
+          <div>${accioSolucio}</div>
+        `;
+        contenidor.appendChild(card);
+      });
+    }
+
+    function filtrarExercicis() {
+      const text = document.getElementById("cerca-input").value.toLowerCase().trim();
+      if (!text) {
+        pintarExercicis(exercicisActuals);
+        return;
+      }
+      const filtrats = exercicisActuals.filter(ex =>
+        (ex.id && String(ex.id).toLowerCase().includes(text)) ||
+        (ex.enunciat && String(ex.enunciat).toLowerCase().includes(text)) ||
+        (ex.pista && String(ex.pista).toLowerCase().includes(text))
+      );
+      pintarExercicis(filtrats);
+    }
+
+    // Càrrega inicial de la primera pestanya
+    document.addEventListener("DOMContentLoaded", () => {
+      carregarTema("1-Models atòmics");
+    });
+  </script>
+</body>
+</html>
